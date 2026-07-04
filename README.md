@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Thedal AI Next.js Console Scaffold
 
-## Getting Started
+A premium, production-ready full-stack dashboard scaffold built with Next.js (App Router), Prisma ORM, PostgreSQL, and custom JWT authentication.
 
-First, run the development server:
+## 🚀 Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+*   **Next.js Frontend**: Powered by Tailwind CSS v4, styled with a modern dark theme, glassmorphism UI, custom gradients, and smooth hover animations.
+*   **Secure Authentication**: Self-contained JWT login/register flow using secure `HTTP-only` cookies and Next.js middleware for route protection.
+*   **Interactive Analytics Dashboard**: Beautiful charting panel powered by Recharts (displays Combined, Revenue, or Signup metrics).
+*   **Containerized DB**: Pre-configured Docker Compose PostgreSQL setup.
+*   **Prisma ORM Integration**: Single client database instance, structured models, migrations, and seed script for rapid mock-analytics loading.
+
+---
+
+## 📂 Directory Structure
+
+```
+├── prisma/
+│   ├── migrations/         # Database migrations sql files
+│   ├── schema.prisma       # Prisma DB schema definition (User & Metric)
+│   └── seed.ts             # Seeding script with dummy dashboard metrics
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── auth/
+│   │   │   │   ├── login/route.ts     # User login & JWT cookie setting
+│   │   │   │   ├── logout/route.ts    # Clears secure JWT cookie
+│   │   │   │   ├── me/route.ts        # Retrieve logged in user info
+│   │   │   │   └── register/route.ts  # Sign up & password hashing
+│   │   │   └── dashboard/
+│   │   │       └── metrics/route.ts   # Fetch aggregated dashboard data
+│   │   ├── auth/
+│   │   │   └── page.tsx        # Responsive Login & Register UI
+│   │   ├── dashboard/
+│   │   │   └── page.tsx        # Dashboard dashboard & KPI Summary cards
+│   │   ├── globals.css         # Modern styling & theme overrides
+│   │   ├── layout.tsx          # App base configuration & SEO tags
+│   │   └── page.tsx            # Redirection helper to /dashboard
+│   ├── components/
+│   │   └── MetricsChart.tsx    # Recharts responsive area chart client component
+│   ├── lib/
+│   │   ├── auth.ts             # Auth & JWT verification/decoding helpers
+│   │   └── prisma.ts           # Prisma Client singleton
+│   └── middleware.ts           # Route guard intercepting JWT tokens
+├── .env                        # Local database URL
+├── .env.local                  # Local environment values & secrets
+├── docker-compose.yml          # Container configuration for PostgreSQL
+└── package.json                # Project dependencies & seed configuration
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🛠️ Getting Started Locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Prerequisites
 
-## Learn More
+*   **Node.js**: `v18.x` or later
+*   **Docker Desktop**: Required to spin up the PostgreSQL database container
 
-To learn more about Next.js, take a look at the following resources:
+### Installation Steps
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1.  **Clone / Download the Scaffold** into your desired workspace.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2.  **Install dependencies**:
+    ```bash
+    npm install
+    ```
 
-## Deploy on Vercel
+3.  **Start the PostgreSQL database container**:
+    ```bash
+    docker compose up -d
+    ```
+    *Note: The PostgreSQL instance maps to host port `5435` to avoid collisions with default local PostgreSQL server installations (port `5432`).*
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4.  **Run migrations and seed the database**:
+    ```bash
+    npx prisma migrate dev --name init
+    npx prisma db seed
+    ```
+    *This creates the database tables and populates them with a test user and 30 days of metric logs.*
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+5.  **Run the local development server**:
+    ```bash
+    npm run dev
+    ```
+
+6.  Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## 🔑 Demo Access Credentials
+
+To log into the dashboard immediately, use these credentials on the `/auth` page:
+
+*   **Email**: `admin@example.com`
+*   **Password**: `password123`
+
+---
+
+## 📦 Deployment Guidance
+
+### Database Setup
+For production deployments, replace the database URL in `.env` with your cloud database URI (e.g. AWS RDS, Supabase, Neon).
+
+### Environment Configuration
+Ensure the following variables are configured in your production hosting platform (e.g., Vercel, Railway, Render):
+*   `DATABASE_URL`: Production PostgreSQL connection string.
+*   `JWT_SECRET`: A long, randomly generated secret string.
+*   `NODE_ENV`: Set to `production` (enables HTTP-only cookies to require HTTPS secure transmission).
+
+### Building for Production
+Verify and create the optimized production bundle with:
+```bash
+npm run build
+npm start
+```
