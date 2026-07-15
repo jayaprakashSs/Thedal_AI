@@ -95,19 +95,28 @@ export function apiStream(
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
+      // Buffer incomplete lines across read() calls — SSE events can straddle chunks
+      let lineBuffer = '';
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
-        const chunk = decoder.decode(value, { stream: true });
+        lineBuffer += decoder.decode(value, { stream: true });
 
-        // Handle SSE format ("data: ...\n\n") or raw chunks
-        const lines = chunk.split('\n');
+        // Process all complete lines in the buffer
+        const lines = lineBuffer.split('\n');
+        // Keep the last (potentially incomplete) line in the buffer
+        lineBuffer = lines.pop() ?? '';
+
         for (const line of lines) {
           if (line.startsWith('data: ')) {
             const data = line.slice(6).trim();
-            if (data === '[DONE]') break;
+            if (data === '[DONE]') {
+              // Signal done; drain remaining buffer
+              lineBuffer = '';
+              break;
+            }
             try {
               const parsed = JSON.parse(data);
               if (parsed?.error) {

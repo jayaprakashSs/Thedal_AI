@@ -7,7 +7,12 @@ import os
 import re
 from typing import List, Optional, Tuple
 
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Import ROOT_DIR from config rather than recalculating it here.
+# project_service.py lives at backend/app/services/project_service.py so 3x
+# dirname only reaches backend/ — one level short of the project root.
+# config.py (at backend/app/config.py) uses 3x dirname and correctly reaches
+# the project root because it starts one directory higher in the tree.
+from ..config import ROOT_DIR as ROOT_DIR
 
 EXCLUDED_DIRS = {
     "node_modules",

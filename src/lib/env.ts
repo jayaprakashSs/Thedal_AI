@@ -24,8 +24,14 @@ export const serverEnv = {
     'super-secret-dev-key-for-nextjs-dashboard-scaffold'
   ),
 
-  /** Internal URL of the FastAPI backend, used for server-side proxying. */
-  backendUrl: requireEnv('BACKEND_URL', 'http://127.0.0.1:8000'),
+  /**
+   * Internal URL of the FastAPI backend, used for server-side proxying.
+   * Checks BACKEND_URL first (server-only), then falls back to
+   * NEXT_PUBLIC_BACKEND_URL (what .env.local exposes) for convenience in dev.
+   */
+  backendUrl:
+    requireEnv('BACKEND_URL', '') ||
+    requireEnv('NEXT_PUBLIC_BACKEND_URL', 'http://127.0.0.1:8000'),
 } as const;
 
 /** Public environment (safe to expose to the browser via NEXT_PUBLIC_ prefix). */

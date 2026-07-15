@@ -112,6 +112,9 @@ export default function AIChatPanel({
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const abortRef = useRef<(() => void) | null>(null);
+  // Always points to the latest handleSend so the inputPrompt effect
+  // never captures a stale closure (avoids adding handleSend to deps).
+  const handleSendRef = useRef<((text?: string) => void) | null>(null);
 
   // Auto-fill prompt when template selected
   useEffect(() => {
@@ -126,7 +129,7 @@ export default function AIChatPanel({
 
       if (autoSend) {
         setTimeout(() => {
-          void handleSend(text);
+          void handleSendRef.current?.(text);
         }, 50);
       }
     }
@@ -321,6 +324,10 @@ export default function AIChatPanel({
     },
     [input, streaming, messages, activeThreadId, handleCreateThread, attachedFiles, attachedFilesMap, mode, model, toastError]
   );
+
+  // Keep the ref in sync with the latest callback so inputPrompt autoSend always
+  // calls the current version (avoids stale closures without circular deps).
+  handleSendRef.current = handleSend;
 
   return (
     <div className="flex h-full min-h-0 overflow-hidden rounded-[28px] border border-border/70 bg-card/70 shadow-2xl shadow-black/10">

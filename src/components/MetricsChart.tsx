@@ -10,8 +10,8 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import type { TooltipContentProps, TooltipValueType } from 'recharts';
-import type { NameType } from 'recharts/types/component/DefaultTooltipContent';
+import type { ValueType, NameType } from 'recharts/types/component/DefaultTooltipContent';
+import type { TooltipContentProps } from 'recharts/types/component/Tooltip';
 
 interface ChartDataPoint {
   date: string;
@@ -24,7 +24,7 @@ interface MetricsChartProps {
   isDark?: boolean;
 }
 
-function CustomTooltip({ active, payload, label }: TooltipContentProps<TooltipValueType, NameType>) {
+function CustomTooltip({ active, payload, label }: TooltipContentProps<ValueType, NameType>) {
   if (!active || !payload?.length || !label) {
     return null;
   }
@@ -39,7 +39,7 @@ function CustomTooltip({ active, payload, label }: TooltipContentProps<TooltipVa
   return (
     <div className="glass rounded-xl p-4 shadow-xl text-xs text-foreground">
       <p className="font-semibold text-muted-foreground mb-2">
-        {new Date(label).toLocaleDateString('en-US', {
+        {new Date(label as string).toLocaleDateString('en-US', {
           weekday: 'long',
           year: 'numeric',
           month: 'long',
@@ -49,13 +49,13 @@ function CustomTooltip({ active, payload, label }: TooltipContentProps<TooltipVa
       </p>
       <div className="space-y-1">
         {payload.map((entry) => (
-          <div key={entry.name} className="flex justify-between items-center gap-6">
+          <div key={entry.name as string} className="flex justify-between items-center gap-6">
             <span className="flex items-center gap-1.5" style={{ color: entry.color || 'currentColor' }}>
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color || 'currentColor' }} />
               {entry.name === 'revenue' ? 'Revenue' : 'New Signups'}
             </span>
             <span className="font-bold text-foreground">
-              {entry.name === 'revenue' ? formatCurrency(Number(entry.value)) : entry.value}
+              {entry.name === 'revenue' ? formatCurrency(Number(entry.value)) : entry.value as number}
             </span>
           </div>
         ))}
