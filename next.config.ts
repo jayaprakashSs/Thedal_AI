@@ -2,14 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
-  async rewrites() {
-    return [
-      {
-        source: '/api/:path*',
-        destination: 'http://127.0.0.1:8000/api/:path*',
-      },
-    ];
-  },
+  // Proxying to the FastAPI backend is handled in server route handlers
+  // (src/app/api/**/route.ts) via src/lib/backend.ts, which enforces auth
+  // correctly. The next.config.ts rewrites block has been removed.
+  serverExternalPackages: ["@prisma/client", "bcryptjs"],
 };
 
 export default nextConfig;
+

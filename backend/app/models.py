@@ -1,18 +1,16 @@
-from typing import List, Optional
-from pydantic import BaseModel, EmailStr
+"""
+models.py — Backward-compatibility re-exports.
+All Pydantic schemas have been moved to app/schemas/.
+This file re-exports them so any existing imports still work.
+"""
 
-class LoginRequest(BaseModel):
-    email: EmailStr
-    password: str
-
-class RegisterRequest(BaseModel):
-    email: EmailStr
-    password: str
-    name: Optional[str] = None
-
-class Message(BaseModel):
-    role: str
-    content: str
-
-class ChatRequest(BaseModel):
-    messages: List[Message]
+from .schemas.auth import LoginRequest, RegisterRequest  # noqa: F401
+from .schemas.ai import (  # noqa: F401
+    MessageSchema as Message,
+    ChatRequest,
+    CreateThreadRequest,
+    RenameThreadRequest,
+    ThreadOut as ThreadSummary,
+    InsightPoint,
+)
+from .schemas.dashboard import InsightResponse, InsightPointSchema  # noqa: F401

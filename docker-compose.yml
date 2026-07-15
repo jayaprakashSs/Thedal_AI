@@ -1,18 +1,58 @@
 version: '3.8'
 
+networks:
+  thedal_network:
+    driver: bridge
+
 services:
-  postgres:
-    image: postgres:15-alpine
-    container_name: nextjs_postgres
-    restart: always
+  # ── FastAPI backend ────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: thedal_backend
+    restart: unless-stopped
+    env_file: .env
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres_password
-      POSTGRES_DB: dashboard_db
+      - APP_ENV=development
+      - ALLOWED_ORIGINS=http://localhost:3000
     ports:
-      - '5435:5432'
+      - '8000:8000'
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - ./backend:/app
+      - ./prisma:/app/../prisma  # share the SQLite db
+    networks:
+      - thedal_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ── Next.js frontend ───────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder  # use builder stage for dev (with hot-reload via `npm run dev`)
+    container_name: thedal_frontend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - NODE_ENV=development
+      - BACKEND_URL=http://backend:8000
+      - NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+    ports:
+      - '3000:3000'
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    networks:
+      - thedal_network
+    depends_on:
+      - backend
+    command: npm run dev
 
 volumes:
-  pgdata:
+  pgdata:  # kept for future PostgreSQL migration

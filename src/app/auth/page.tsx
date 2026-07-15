@@ -89,8 +89,8 @@ export default function AuthPage() {
         setPassword('');
         setLoading(false);
       }
-    } catch (err: any) {
-      setError(err.message || 'An error occurred');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
       setLoading(false);
     }
   };
@@ -143,7 +143,7 @@ export default function AuthPage() {
                   {slide.title}
                 </h2>
                 <p className="text-zinc-200 text-sm max-w-md font-medium drop-shadow-sm leading-relaxed">
-                  "{slide.quote}"
+                  &quot;{slide.quote}&quot;
                 </p>
               </div>
             ))}

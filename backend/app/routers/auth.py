@@ -1,74 +1,51 @@
-import sqlite3
-import datetime
-import uuid
-from fastapi import APIRouter, Depends, Response, HTTPException
-from ..database import get_db
-from ..models import LoginRequest, RegisterRequest
-from ..utils.auth import hash_password, verify_password, create_jwt_token, get_current_user
+"""
+auth.py (router) — Thin HTTP layer for authentication.
+All business logic lives in auth_service.
+"""
 
+import sqlite3
+from fastapi import APIRouter, Depends, Response
+from ..database import get_db
+from ..schemas.auth import LoginRequest, RegisterRequest
+from ..services import auth_service
+from ..utils.auth import get_current_user
+from ..utils.logger import get_logger
+
+logger = get_logger(__name__)
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
 
 @router.post("/register", status_code=201)
 def register(req: RegisterRequest, db: sqlite3.Connection = Depends(get_db)):
-    cursor = db.cursor()
-    cursor.execute("SELECT id FROM User WHERE email = ?", (req.email,))
-    if cursor.fetchone():
-        raise HTTPException(status_code=400, detail="User with this email already exists")
-    
-    hashed = hash_password(req.password)
-    user_id = str(uuid.uuid4())
-    now = datetime.datetime.utcnow().isoformat() + "Z"
-    
-    cursor.execute(
-        "INSERT INTO User (id, email, name, passwordHash, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?)",
-        (user_id, req.email, req.name, hashed, now, now)
-    )
-    db.commit()
-    
-    return {
-        "message": "User registered successfully",
-        "user": {"id": user_id, "email": req.email, "name": req.name}
-    }
+    user = auth_service.register_user(db, req.email, req.password, req.name)
+    return {"message": "User registered successfully", "user": user}
+
 
 @router.post("/login")
-def login(req: LoginRequest, response: Response, db: sqlite3.Connection = Depends(get_db)):
-    cursor = db.cursor()
-    cursor.execute("SELECT id, email, name, passwordHash FROM User WHERE email = ?", (req.email,))
-    user = cursor.fetchone()
-    
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid email or password")
-    
-    if not verify_password(req.password, user["passwordHash"]):
-        raise HTTPException(status_code=401, detail="Invalid email or password")
-    
-    payload = {
-        "userId": user["id"],
-        "email": user["email"],
-        "name": user["name"],
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(days=7)
-    }
-    token = create_jwt_token(payload)
-    
+def login(
+    req: LoginRequest,
+    response: Response,
+    db: sqlite3.Connection = Depends(get_db),
+):
+    user, token = auth_service.login_user(db, req.email, req.password)
+
     response.set_cookie(
         key="auth_token",
         value=token,
         httponly=True,
         max_age=60 * 60 * 24 * 7,
         samesite="lax",
-        secure=False,
-        path="/"
+        secure=False,  # Set True in production (HTTPS only)
+        path="/",
     )
-    
-    return {
-        "message": "Login successful",
-        "user": {"id": user["id"], "email": user["email"], "name": user["name"]}
-    }
+    return {"message": "Login successful", "user": user}
+
 
 @router.post("/logout")
 def logout(response: Response):
     response.delete_cookie(key="auth_token", path="/")
     return {"message": "Logged out successfully"}
+
 
 @router.get("/me")
 def me(current_user: dict = Depends(get_current_user)):

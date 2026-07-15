@@ -5,7 +5,7 @@ import { Check, Copy } from 'lucide-react';
 import { type UseInViewOptions, useInView } from 'motion/react';
 import { useTheme } from '@/components/ThemeProvider';
 
-const cn = (...classes: any[]) => classes.filter(Boolean).join(' ');
+const cn = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(' ');
 
 interface CopyButtonProps {
   content: string;
@@ -44,7 +44,7 @@ export function CopyButton({
   );
 }
 
-export interface CodeEditorProps extends React.ComponentProps<'div'> {
+export interface CodeEditorProps extends Omit<React.ComponentProps<'div'>, 'children' | 'onCopy'> {
   children: string;
   lang: string;
   themes?: {
@@ -64,7 +64,7 @@ export interface CodeEditorProps extends React.ComponentProps<'div'> {
   writing?: boolean;
   title?: string;
   onDone?: () => void;
-  onCopy?: (content: string) => void;
+  onCopyContent?: (content: string) => void;
 }
 
 export function CodeEditor({
@@ -88,7 +88,7 @@ export function CodeEditor({
   writing = true,
   title,
   onDone,
-  onCopy,
+  onCopyContent,
   ...props
 }: CodeEditorProps) {
   const { theme } = useTheme();
@@ -134,9 +134,25 @@ export function CodeEditor({
 
   React.useEffect(() => {
     if (!writing) {
-      setVisibleCode(code);
-      setIsDone(true);
-      onDone?.();
+      const timeout = setTimeout(() => {
+        setVisibleCode(code);
+        setIsDone(true);
+        onDone?.();
+      }, 0);
+
+      return () => clearTimeout(timeout);
+    }
+
+    const timeout = setTimeout(() => {
+      setVisibleCode('');
+      setIsDone(false);
+    }, 0);
+
+    return () => clearTimeout(timeout);
+  }, [code, writing, onDone]);
+
+  React.useEffect(() => {
+    if (!writing) {
       return;
     }
 
@@ -212,17 +228,17 @@ export function CodeEditor({
             <CopyButton
               className="ml-auto"
               content={code}
-              onCopy={onCopy}
+              onCopy={onCopyContent}
             />
           ) : null}
         </div>
       ) : (
         copyButton && (
-          <CopyButton
-            className="absolute right-2 top-2 z-[2]"
-            content={code}
-            onCopy={onCopy}
-          />
+            <CopyButton
+              className="absolute right-2 top-2 z-[2]"
+              content={code}
+              onCopy={onCopyContent}
+            />
         )
       )}
       <div

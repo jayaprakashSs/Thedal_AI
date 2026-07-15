@@ -14,10 +14,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Thedal AI | Full-Stack Dashboard",
-  description: "A premium, production-ready analytics and user management dashboard built with Next.js, Prisma, and PostgreSQL.",
+  description: "A premium, production-ready analytics and user management dashboard built with Next.js, Prisma, and FastAPI.",
 };
 
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { ToastProvider } from "@/components/ui/ToastProvider";
 
 export default function RootLayout({
   children,
@@ -46,11 +47,14 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <ThemeProvider>
-          {children}
+          <ToastProvider>
+            {children}
+          </ToastProvider>
         </ThemeProvider>
       </body>
     </html>
   );
 }
+

@@ -23,3 +23,34 @@ model Metric {
   timestamp DateTime
   createdAt DateTime @default(now())
 }
+
+model PromptTemplate {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  content     String
+  mode        String   // "code" | "debug" | "explain" | "refactor" | "sql" | "architecture"
+  createdAt   DateTime @default(now())
+}
+
+model SavedSnippet {
+  id        String   @id @default(uuid())
+  title     String
+  code      String
+  language  String
+  threadId  String?
+  createdAt DateTime @default(now())
+}
+
+model UsageLog {
+  id               String   @id @default(uuid())
+  userId           String
+  model            String
+  promptTokens     Int
+  completionTokens Int
+  latencyMs        Int
+  status           String   // "success" | "error"
+  errorMessage     String?
+  createdAt        DateTime @default(now())
+}
+

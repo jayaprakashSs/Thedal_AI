@@ -10,6 +10,8 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
+import type { TooltipContentProps, TooltipValueType } from 'recharts';
+import type { NameType } from 'recharts/types/component/DefaultTooltipContent';
 
 interface ChartDataPoint {
   date: string;
@@ -22,60 +24,53 @@ interface MetricsChartProps {
   isDark?: boolean;
 }
 
+function CustomTooltip({ active, payload, label }: TooltipContentProps<TooltipValueType, NameType>) {
+  if (!active || !payload?.length || !label) {
+    return null;
+  }
+
+  const formatCurrency = (val: number) =>
+    new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0,
+    }).format(val);
+
+  return (
+    <div className="glass rounded-xl p-4 shadow-xl text-xs text-foreground">
+      <p className="font-semibold text-muted-foreground mb-2">
+        {new Date(label).toLocaleDateString('en-US', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+          timeZone: 'UTC',
+        })}
+      </p>
+      <div className="space-y-1">
+        {payload.map((entry) => (
+          <div key={entry.name} className="flex justify-between items-center gap-6">
+            <span className="flex items-center gap-1.5" style={{ color: entry.color || 'currentColor' }}>
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color || 'currentColor' }} />
+              {entry.name === 'revenue' ? 'Revenue' : 'New Signups'}
+            </span>
+            <span className="font-bold text-foreground">
+              {entry.name === 'revenue' ? formatCurrency(Number(entry.value)) : entry.value}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function MetricsChart({ data, isDark = true }: MetricsChartProps) {
   const [activeMetric, setActiveMetric] = useState<'both' | 'revenue' | 'signups'>('both');
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Format date for ticks (e.g. "Jul 04")
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  };
-
-  // Format revenue as currency (e.g., "$1,200")
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
-
-  // Custom premium tooltips matching dark/light themes
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="glass rounded-xl p-4 shadow-xl text-xs text-foreground">
-          <p className="font-semibold text-muted-foreground mb-2">
-            {new Date(label).toLocaleDateString('en-US', {
-              weekday: 'long',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-              timeZone: 'UTC',
-            })}
-          </p>
-          <div className="space-y-1">
-            {payload.map((p: any) => (
-              <div key={p.name} className="flex justify-between items-center gap-6">
-                <span className="flex items-center gap-1.5" style={{ color: p.color }}>
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
-                  {p.name === 'revenue' ? 'Revenue' : 'New Signups'}
-                </span>
-                <span className="font-bold text-foreground">
-                  {p.name === 'revenue' ? formatCurrency(p.value) : p.value}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-    return null;
   };
 
   // Dynamic colors based on theme
@@ -84,14 +79,6 @@ export default function MetricsChart({ data, isDark = true }: MetricsChartProps)
   const gridColor = isDark ? 'rgba(255,255,255,0.03)' : 'rgba(9,9,11,0.05)';
   const axisColor = isDark ? 'rgba(255,255,255,0.3)' : 'rgba(9,9,11,0.4)';
   const tooltipCursorColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(9,9,11,0.08)';
-
-  if (!mounted) {
-    return (
-      <div className="flex-grow w-full h-full flex items-center justify-center min-h-[300px]">
-        <div className="w-6 h-6 border-2 border-foreground/30 border-t-foreground rounded-full animate-spin" />
-      </div>
-    );
-  }
 
   return (
     <div className="flex flex-col h-full w-full space-y-4">
@@ -185,7 +172,7 @@ export default function MetricsChart({ data, isDark = true }: MetricsChartProps)
                 dx={2}
               />
             )}
-            <Tooltip content={<CustomTooltip />} cursor={{ stroke: tooltipCursorColor }} />
+            <Tooltip content={(props) => <CustomTooltip {...props} />} cursor={{ stroke: tooltipCursorColor }} />
             
             {/* Render Areas */}
             {(activeMetric === 'both' || activeMetric === 'revenue') && (
