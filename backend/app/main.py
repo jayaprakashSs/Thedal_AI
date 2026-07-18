@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import ALLOWED_ORIGINS, validate_config
 from .database import init_db
-from .routers import auth, dashboard, ai, health, files, prompts, usage, settings
+from .routers import auth, ai, health, files, prompts, usage, settings
 from .utils.errors import register_exception_handlers
 from .utils.logger import get_logger
 
@@ -53,7 +53,6 @@ init_db()
 # ---------------------------------------------------------------------------
 app.include_router(health.router)
 app.include_router(auth.router)
-app.include_router(dashboard.router)
 app.include_router(ai.router)
 app.include_router(ai.workspace_router)
 app.include_router(files.router)

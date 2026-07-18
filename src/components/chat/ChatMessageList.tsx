@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Bot, User, Save, Check, GitCompare } from 'lucide-react';
+import { User, Save, Check, GitCompare } from 'lucide-react';
 import { CodeEditor } from '@/components/CodeEditor';
 import { useToast } from '@/components/ui/ToastProvider';
 import { DiffPreviewPanel } from '@/components/workspace/DiffPreviewPanel';
@@ -236,27 +236,29 @@ function MarkdownContent({ content }: { content: string }) {
 
 function StreamingBubble({ content }: { content: string }) {
   return (
-    <div className="flex gap-4 rounded-3xl border border-border bg-card/90 p-5">
-      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-foreground text-background">
-        <Bot className="h-4 w-4" />
-      </div>
-      <div className="min-w-0 flex-1 text-sm leading-7 text-foreground">
-        {content ? (
-          <MarkdownContent content={content} />
-        ) : (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <span>Thedal AI is thinking</span>
-            <span className="flex gap-1">
-              {[0, 1, 2].map((i) => (
-                <span
-                  key={i}
-                  className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-bounce"
-                  style={{ animationDelay: `${i * 150}ms` }}
-                />
-              ))}
-            </span>
-          </div>
-        )}
+    <div className="flex w-full justify-start">
+      <div className="flex gap-4 max-w-[85%] rounded-3xl border border-border bg-card/90 p-5">
+        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-foreground text-background">
+          <span className="text-base font-bold">Ω</span>
+        </div>
+        <div className="min-w-0 flex-1 text-sm leading-7 text-foreground">
+          {content ? (
+            <MarkdownContent content={content} />
+          ) : (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <span>Thedal AI is thinking</span>
+              <span className="flex gap-1">
+                {[0, 1, 2].map((i) => (
+                  <span
+                    key={i}
+                    className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-bounce"
+                    style={{ animationDelay: `${i * 150}ms` }}
+                  />
+                ))}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -288,31 +290,37 @@ export function ChatMessageList({
       {messages.map((message, index) => (
         <div
           key={`${message.role}-${index}`}
-          className={`flex gap-4 rounded-3xl border p-5 ${
-            message.role === 'assistant'
-              ? 'border-border bg-card/90'
-              : 'border-foreground/10 bg-foreground/[0.04]'
+          className={`flex w-full ${
+            message.role === 'assistant' ? 'justify-start' : 'justify-end'
           }`}
         >
           <div
-            className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl ${
+            className={`flex gap-4 max-w-[85%] rounded-3xl border p-5 ${
               message.role === 'assistant'
-                ? 'bg-foreground text-background'
-                : 'bg-background text-foreground'
+                ? 'flex-row border-border bg-card/90'
+                : 'flex-row-reverse border-foreground/10 bg-foreground/[0.04]'
             }`}
           >
-            {message.role === 'assistant' ? (
-              <Bot className="h-4 w-4" />
-            ) : (
-              <User className="h-4 w-4" />
-            )}
-          </div>
-          <div className="min-w-0 flex-1 text-sm text-foreground">
-            {message.role === 'assistant' ? (
-              <MarkdownContent content={message.content} />
-            ) : (
-              <p className="whitespace-pre-wrap leading-7">{message.content}</p>
-            )}
+            <div
+              className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl ${
+                message.role === 'assistant'
+                  ? 'bg-foreground text-background'
+                  : 'bg-background text-foreground'
+              }`}
+            >
+              {message.role === 'assistant' ? (
+                <span className="text-base font-bold">Ω</span>
+              ) : (
+                <User className="h-4 w-4" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1 text-sm text-foreground">
+              {message.role === 'assistant' ? (
+                <MarkdownContent content={message.content} />
+              ) : (
+                <p className="whitespace-pre-wrap leading-7">{message.content}</p>
+              )}
+            </div>
           </div>
         </div>
       ))}

@@ -12,7 +12,7 @@ interface Props {
   onSave: (value: WorkspaceSettingsType) => Promise<void>;
 }
 
-const MODES: AssistantMode[] = ['general', 'code', 'debug', 'explain', 'refactor', 'sql', 'architecture'];
+const MODES: AssistantMode[] = ['general', 'code', 'debug', 'explain', 'sql', 'architecture'];
 
 function Toggle({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
   return <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5" />;
@@ -40,7 +40,7 @@ export function WorkspaceSettings({ value, onSave }: Props) {
 
   return (
     <SettingsSection id="workspace" title="Workspace" description="Choose default assistant behavior and product capabilities.">
-      <SettingRow label="Default mode" description="Starting assistant mode when you open the engineering workspace.">
+      <SettingRow label="Default mode" description="Starting assistant mode when you open the AI code studio.">
         <select
           value={form.defaultMode}
           onChange={(e) => setForm((prev) => ({ ...prev, defaultMode: e.target.value as AssistantMode }))}

@@ -8,17 +8,17 @@ import {
   LogOut,
   FolderOpen,
   BookOpen,
-  Bookmark,
   Activity,
   ChevronLeft,
   ChevronRight,
   Settings,
+  Compass,
 } from 'lucide-react';
 import AIChatPanel from '@/components/AIChatPanel';
 import { FileExplorer } from '@/components/workspace/FileExplorer';
-import { SnippetManager } from '@/components/workspace/SnippetManager';
 import { PromptTemplates } from '@/components/workspace/PromptTemplates';
 import { DiagnosticsPanel } from '@/components/workspace/DiagnosticsPanel';
+import { SkillsList } from '@/components/workspace/SkillsList';
 import { ModeSelector } from '@/components/chat/ModeSelector';
 import { ModelSelector } from '@/components/chat/ModelSelector';
 import { useTheme } from '@/components/ThemeProvider';
@@ -28,11 +28,11 @@ import { apiFetch } from '@/lib/api';
 import type { AssistantMode } from '@/types/ai';
 import type { SettingsState } from '@/types/settings';
 
-type WorkspaceTab = 'files' | 'snippets' | 'templates' | 'diagnostics';
+type WorkspaceTab = 'files' | 'skills' | 'templates' | 'diagnostics';
 
 export default function WorkspacePage() {
   const router = useRouter();
-  const { isDark, toggleTheme, setTheme } = useTheme();
+  const { isDark, toggleTheme, setTheme, mounted } = useTheme();
   const { success: toastSuccess, error: toastError } = useToast();
 
   // Assistant preferences
@@ -176,7 +176,7 @@ export default function WorkspacePage() {
             </div>
             <div>
               <p className="text-sm font-semibold tracking-tight">Thedal AI</p>
-              <p className="text-[10px] text-muted-foreground">Engineering Workspace</p>
+              <p className="text-[10px] text-muted-foreground">AI Code Studio</p>
             </div>
           </div>
 
@@ -188,12 +188,7 @@ export default function WorkspacePage() {
 
           {/* Action buttons */}
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => router.push('/dashboard')}
-              className="flex items-center gap-1.5 rounded-xl border border-border bg-card/85 px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-all focus:outline-none cursor-pointer"
-            >
-              Telemetry Dashboard
-            </button>
+
             <button
               onClick={() => router.push('/settings')}
               className="flex items-center gap-1.5 rounded-xl border border-border bg-card/85 px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-all focus:outline-none cursor-pointer"
@@ -207,14 +202,7 @@ export default function WorkspacePage() {
               title="Toggle theme"
               aria-label="Toggle theme"
             >
-              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 rounded-xl border border-border bg-card/85 px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-all focus:outline-none cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign out
+              {!mounted ? <div className="h-4 w-4" /> : isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           </div>
         </div>
@@ -243,6 +231,7 @@ export default function WorkspacePage() {
             onClearInputPrompt={() => setInputPrompt(null)}
             onModeChange={setMode}
             onAttachFile={handleAttachFile}
+            onLogout={handleLogout}
           />
         </section>
 
@@ -268,18 +257,20 @@ export default function WorkspacePage() {
                   <FolderOpen className="h-3.5 w-3.5" />
                   Files
                 </button>
+
                 <button
-                  onClick={() => setActiveTab('snippets')}
+                  onClick={() => setActiveTab('skills')}
                   className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
-                    activeTab === 'snippets'
+                    activeTab === 'skills'
                       ? 'border-foreground text-foreground'
                       : 'border-transparent text-muted-foreground hover:text-foreground'
                   }`}
-                  title="Code Snippets"
+                  title="Copilot Skills"
                 >
-                  <Bookmark className="h-3.5 w-3.5" />
-                  Snippets
+                  <Compass className="h-3.5 w-3.5" />
+                  Skills
                 </button>
+
                 <button
                   onClick={() => setActiveTab('templates')}
                   className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
@@ -367,8 +358,8 @@ export default function WorkspacePage() {
                     attachedFiles={attachedFiles}
                     onSelectFilePreview={handleSelectFilePreview}
                   />
-                ) : activeTab === 'snippets' ? (
-                  <SnippetManager />
+                ) : activeTab === 'skills' ? (
+                  <SkillsList />
                 ) : activeTab === 'templates' ? (
                   <PromptTemplates onSelectPrompt={handleSelectTemplate} />
                 ) : (

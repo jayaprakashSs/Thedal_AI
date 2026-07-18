@@ -10,9 +10,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const isProtectedRoute = pathname.startsWith('/dashboard') || pathname.startsWith('/workspace');
+  const isProtectedRoute = pathname.startsWith('/workspace');
   const isProtectedApiRoute =
-    pathname.startsWith('/api/dashboard') ||
     pathname.startsWith('/api/ai') ||
     pathname.startsWith('/api/project') ||
     pathname.startsWith('/api/workspace') ||
@@ -41,9 +40,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/dashboard/:path*',
     '/workspace/:path*',
-    '/api/dashboard/:path*',
     '/api/ai/:path*',
     '/api/project/:path*',
     '/api/workspace/:path*',

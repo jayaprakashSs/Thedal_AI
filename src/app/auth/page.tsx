@@ -80,7 +80,7 @@ export default function AuthPage() {
       if (isLogin) {
         setSuccess('Login successful! Redirecting...');
         setTimeout(() => {
-          router.push('/dashboard');
+          router.push('/workspace');
           router.refresh();
         }, 1000);
       } else {

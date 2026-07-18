@@ -3,10 +3,38 @@ files.py — Endpoints for workspace files, file preview, and codebase diagnosti
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from ..utils.auth import get_current_user
 from ..services import project_service
 
 router = APIRouter(prefix="/api/project", tags=["project"])
+
+
+class WorkspacePathRequest(BaseModel):
+    path: str
+
+
+@router.get("/workspace-path")
+def get_workspace_path(current_user: dict = Depends(get_current_user)):
+    """Retrieve the current active workspace directory path."""
+    is_default = project_service.ROOT_DIR == project_service.DEFAULT_ROOT_DIR
+    return {"workspace": "" if is_default else project_service.ROOT_DIR}
+
+
+@router.post("/workspace-path")
+def set_workspace_path(
+    payload: WorkspacePathRequest,
+    current_user: dict = Depends(get_current_user),
+):
+    """Dynamically set the active workspace directory path."""
+    success = project_service.set_project_root(payload.path)
+    if not success:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid or non-existent directory path: {payload.path}"
+        )
+    is_default = project_service.ROOT_DIR == project_service.DEFAULT_ROOT_DIR
+    return {"status": "success", "workspace": "" if is_default else project_service.ROOT_DIR}
 
 
 @router.get("/files")

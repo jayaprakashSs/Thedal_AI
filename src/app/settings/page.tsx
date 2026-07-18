@@ -46,7 +46,7 @@ const sections = [
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { isDark, toggleTheme, setTheme } = useTheme();
+  const { isDark, toggleTheme, setTheme, mounted } = useTheme();
   const { success, error } = useToast();
   const [settings, setSettings] = useState<SettingsState | null>(null);
   const [loading, setLoading] = useState(true);
@@ -143,7 +143,7 @@ export default function SettingsPage() {
               className="rounded-xl border border-border bg-card/85 p-2 text-muted-foreground hover:text-foreground transition-all"
               title="Toggle theme"
             >
-              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {!mounted ? <div className="h-4 w-4" /> : isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           </div>
         </div>

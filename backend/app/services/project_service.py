@@ -7,12 +7,16 @@ import os
 import re
 from typing import List, Optional, Tuple
 
-# Import ROOT_DIR from config rather than recalculating it here.
-# project_service.py lives at backend/app/services/project_service.py so 3x
-# dirname only reaches backend/ — one level short of the project root.
-# config.py (at backend/app/config.py) uses 3x dirname and correctly reaches
-# the project root because it starts one directory higher in the tree.
-from ..config import ROOT_DIR as ROOT_DIR
+from ..config import ROOT_DIR as DEFAULT_ROOT_DIR
+
+ROOT_DIR = DEFAULT_ROOT_DIR
+
+def set_project_root(new_path: str) -> bool:
+    global ROOT_DIR
+    if os.path.isdir(new_path):
+        ROOT_DIR = os.path.abspath(new_path)
+        return True
+    return False
 
 EXCLUDED_DIRS = {
     "node_modules",
@@ -49,8 +53,10 @@ SUPPORTED_EXTENSIONS = {
 }
 
 
-def list_project_structure(path: str = ROOT_DIR) -> dict:
+def list_project_structure(path: Optional[str] = None) -> dict:
     """Traverse the local directory and return a nested tree structure of files."""
+    if path is None:
+        path = ROOT_DIR
     name = os.path.basename(path) or "root"
     node = {
         "name": name,

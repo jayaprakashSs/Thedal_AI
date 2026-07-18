@@ -62,7 +62,7 @@ export function ThreadListItem({
               setEditValue(thread.title);
             }
           }}
-          className="w-full bg-transparent text-sm text-foreground outline-none"
+          className="w-full bg-transparent text-[13px] text-foreground outline-none"
           maxLength={80}
         />
         <div className="flex items-center gap-1 mt-1.5 justify-end">
@@ -100,7 +100,7 @@ export function ThreadListItem({
       >
         <MessageSquare className="mt-0.5 h-4 w-4 flex-shrink-0" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{thread.title}</p>
+          <p className="truncate text-[13px] font-medium">{thread.title}</p>
           <p className="mt-1 text-[11px] text-muted-foreground">
             {new Date(thread.updatedAt).toLocaleString()}
           </p>

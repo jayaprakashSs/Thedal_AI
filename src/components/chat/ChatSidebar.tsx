@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Plus, Sparkles } from 'lucide-react';
+import { Plus, MessageSquarePlus, LogOut } from 'lucide-react';
 import { ThreadListItem } from './ThreadListItem';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Spinner } from '@/components/ui/Spinner';
@@ -15,6 +15,7 @@ interface ChatSidebarProps {
   onSelectThread: (id: string) => void;
   onRenameThread: (id: string, newTitle: string) => Promise<void>;
   onDeleteThread: (id: string) => Promise<void>;
+  onLogout?: () => void;
 }
 
 export function ChatSidebar({
@@ -25,6 +26,7 @@ export function ChatSidebar({
   onSelectThread,
   onRenameThread,
   onDeleteThread,
+  onLogout,
 }: ChatSidebarProps) {
   return (
     <div className="flex h-full flex-col">
@@ -32,13 +34,13 @@ export function ChatSidebar({
       <div className="border-b border-border/80 p-4">
         <button
           onClick={onNewChat}
-          className="flex w-full items-center justify-between rounded-2xl border border-border bg-background/80 px-4 py-3 text-sm font-semibold text-foreground transition hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50"
+          className="flex w-full items-center justify-between rounded-2xl border border-border bg-background/80 px-4 py-3 text-[13px] font-semibold text-foreground transition hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50"
         >
           <span className="flex items-center gap-2">
             <Plus className="h-4 w-4" />
             New chat
           </span>
-          <Sparkles className="h-4 w-4 text-amber-500" />
+          <MessageSquarePlus className="h-4 w-4 text-muted-foreground" />
         </button>
       </div>
 
@@ -73,6 +75,19 @@ export function ChatSidebar({
           </div>
         )}
       </div>
+
+      {/* Sign out button at the bottom */}
+      {onLogout && (
+        <div className="border-t border-border/80 p-4">
+          <button
+            onClick={onLogout}
+            className="flex w-full items-center gap-2 rounded-xl border border-border bg-background/80 px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-all focus:outline-none cursor-pointer"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign out
+          </button>
+        </div>
+      )}
     </div>
   );
 }

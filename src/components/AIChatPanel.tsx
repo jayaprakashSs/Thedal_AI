@@ -82,6 +82,7 @@ interface AIChatPanelProps {
   onClearInputPrompt?: () => void;
   onModeChange?: (mode: AssistantMode) => void;
   onAttachFile?: (path: string, content: string) => void;
+  onLogout?: () => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -98,6 +99,7 @@ export default function AIChatPanel({
   onClearInputPrompt,
   onModeChange,
   onAttachFile,
+  onLogout,
 }: AIChatPanelProps) {
   const { success: toastSuccess, error: toastError } = useToast();
 
@@ -110,16 +112,21 @@ export default function AIChatPanel({
   const [streaming, setStreaming] = useState(false);
   const [streamingContent, setStreamingContent] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarWidth, setSidebarWidth] = useState(280);
+  const [sidebarResizing, setSidebarResizing] = useState(false);
 
   const abortRef = useRef<(() => void) | null>(null);
+  const resizeStateRef = useRef<{ startX: number; startWidth: number } | null>(null);
   // Always points to the latest handleSend so the inputPrompt effect
   // never captures a stale closure (avoids adding handleSend to deps).
   const handleSendRef = useRef<((text?: string) => void) | null>(null);
 
   // Auto-fill prompt when template selected
   useEffect(() => {
-    if (inputPrompt) {
-      const { text, autoSend, mode: promptMode } = inputPrompt;
+    if (!inputPrompt) return;
+
+    const { text, autoSend, mode: promptMode } = inputPrompt;
+    const timeout = window.setTimeout(() => {
       setInput(text);
       onClearInputPrompt?.();
 
@@ -128,11 +135,13 @@ export default function AIChatPanel({
       }
 
       if (autoSend) {
-        setTimeout(() => {
+        window.setTimeout(() => {
           void handleSendRef.current?.(text);
         }, 50);
       }
-    }
+    }, 0);
+
+    return () => window.clearTimeout(timeout);
   }, [inputPrompt, onClearInputPrompt, onModeChange]);
 
   // Load threads on mount
@@ -224,6 +233,44 @@ export default function AIChatPanel({
     setStreaming(false);
     setStreamingContent('');
   }, []);
+
+  const clampSidebarWidth = useCallback((width: number) => {
+    return Math.min(520, Math.max(260, width));
+  }, []);
+
+  const handleSidebarResizeStart = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
+    setSidebarOpen(true);
+    setSidebarResizing(true);
+    resizeStateRef.current = {
+      startX: event.clientX,
+      startWidth: sidebarWidth,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }, [sidebarWidth]);
+
+  useEffect(() => {
+    if (!sidebarResizing) return;
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const resizeState = resizeStateRef.current;
+      if (!resizeState) return;
+      const nextWidth = resizeState.startWidth + (event.clientX - resizeState.startX);
+      setSidebarWidth(clampSidebarWidth(nextWidth));
+    };
+
+    const handlePointerUp = () => {
+      setSidebarResizing(false);
+      resizeStateRef.current = null;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+    };
+  }, [sidebarResizing, clampSidebarWidth]);
 
   // Send message (streaming)
   const handleSend = useCallback(
@@ -325,17 +372,20 @@ export default function AIChatPanel({
     [input, streaming, messages, activeThreadId, handleCreateThread, attachedFiles, attachedFilesMap, mode, model, toastError]
   );
 
-  // Keep the ref in sync with the latest callback so inputPrompt autoSend always
-  // calls the current version (avoids stale closures without circular deps).
-  handleSendRef.current = handleSend;
+  useEffect(() => {
+    // Keep the ref in sync with the latest callback so inputPrompt autoSend always
+    // calls the current version without relying on a stale closure.
+    handleSendRef.current = handleSend;
+  }, [handleSend]);
 
   return (
     <div className="flex h-full min-h-0 overflow-hidden rounded-[28px] border border-border/70 bg-card/70 shadow-2xl shadow-black/10">
       {/* Sidebar */}
       <div
-        className={`border-r border-border/80 bg-muted/20 transition-all duration-300 ${
-          sidebarOpen ? 'w-72' : 'w-0 overflow-hidden'
+        className={`relative border-r border-border/80 bg-muted/20 transition-[width] duration-300 ${
+          sidebarOpen ? '' : 'w-0 overflow-hidden border-r-0'
         }`}
+        style={sidebarOpen ? { width: `${sidebarWidth}px` } : undefined}
       >
         <ChatSidebar
           threads={threads}
@@ -345,7 +395,17 @@ export default function AIChatPanel({
           onSelectThread={setActiveThreadId}
           onRenameThread={handleRenameThread}
           onDeleteThread={handleDeleteThread}
+          onLogout={onLogout}
         />
+        {sidebarOpen && (
+          <button
+            type="button"
+            onPointerDown={handleSidebarResizeStart}
+            className="absolute right-0 top-0 h-full w-2 translate-x-1/2 cursor-col-resize bg-transparent"
+            aria-label="Resize chat sidebar"
+            title="Drag to resize sidebar"
+          />
+        )}
       </div>
 
       {/* Main area */}

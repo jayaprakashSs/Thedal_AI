@@ -100,6 +100,24 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+.material-symbol {
+  font-family: "Material Symbols Rounded";
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  letter-spacing: normal;
+  text-transform: none;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 500,
+    "GRAD" 0,
+    "opsz" 20;
+}
+
 /* Custom premium class utilities */
 .glass {
   background: rgba(255, 255, 255, 0.7);
