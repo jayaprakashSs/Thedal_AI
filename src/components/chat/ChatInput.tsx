@@ -169,6 +169,20 @@ export function ChatInput({
     }
   };
 
+  const handleAttachCodebase = async () => {
+    if (!onAttachFile) return;
+    setShowDropdown(false);
+    setSearchResults([]);
+    try {
+      const response = await fetch('/api/project/index', { method: 'POST' });
+      if (!response.ok) throw new Error('Unable to index the project.');
+      const data = await response.json() as { indexed_files: number };
+      onAttachFile('@codebase', `@codebase enabled. ${data.indexed_files} project files are indexed. Relevant files will be selected for this request.`);
+    } catch {
+      setUploadError('The project index could not be created.');
+    }
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (showDropdown && searchResults.length > 0) {
       if (e.key === 'ArrowDown') {
@@ -224,6 +238,22 @@ export function ChatInput({
   return (
     <div className="relative w-full">
       {/* Search dropdown */}
+      {showDropdown && searchQuery.toLowerCase().startsWith('codebase') && onAttachFile && (
+        <div className="absolute bottom-full mb-3 left-0 w-full rounded-2xl border border-border bg-card/95 p-2 shadow-2xl z-50">
+          <button
+            type="button"
+            onClick={() => void handleAttachCodebase()}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs text-foreground transition hover:bg-foreground/[0.05] cursor-pointer"
+          >
+            <Code className="h-4 w-4 text-violet-500" />
+            <span>
+              <span className="block font-semibold">@codebase — indexed project context</span>
+              <span className="block pt-0.5 text-[10px] text-muted-foreground">Index the project and send the files relevant to your question.</span>
+            </span>
+          </button>
+        </div>
+      )}
+
       {showDropdown && searchQuery.toLowerCase().startsWith('local') && onAttachFile && (
         <div className="absolute bottom-full mb-3 left-0 w-full rounded-2xl border border-border bg-card/95 p-2 shadow-2xl z-50">
           <button
@@ -240,7 +270,7 @@ export function ChatInput({
         </div>
       )}
 
-      {showDropdown && !searchQuery.toLowerCase().startsWith('local') && searchResults.length > 0 && (
+      {showDropdown && !searchQuery.toLowerCase().startsWith('local') && !searchQuery.toLowerCase().startsWith('codebase') && searchResults.length > 0 && (
         <div className="absolute bottom-full mb-3 left-0 w-full max-h-60 overflow-y-auto rounded-2xl border border-border bg-card/95 backdrop-blur-md shadow-2xl p-2 z-50 flex flex-col gap-0.5">
           {searchResults.map((item, idx) => (
             <button
@@ -281,7 +311,7 @@ export function ChatInput({
           e.preventDefault();
           if (!disabled && !streaming) onSubmit();
         }}
-        className="flex items-end gap-3 rounded-[26px] border border-border bg-background px-4 py-3"
+        className="flex items-end gap-3 rounded-2xl border border-border bg-background/90 px-3 py-3 shadow-sm transition focus-within:border-foreground/25 focus-within:ring-4 focus-within:ring-foreground/[0.03]"
       >
         <input
           ref={fileInputRef}
@@ -333,7 +363,7 @@ export function ChatInput({
         )}
       </form>
       <p className="mt-2 px-1 text-[11px] text-muted-foreground">
-        Attach a file with the paperclip, type <span className="font-mono text-foreground/80">@</span> to add a project file, or use <span className="font-mono text-foreground/80">@local</span> for the default project folder.
+        Attach a file with the paperclip, type <span className="font-mono text-foreground/80">@</span> to add a file, <span className="font-mono text-foreground/80">@codebase</span> for relevant indexed files, or <span className="font-mono text-foreground/80">@local</span> for the project folder.
       </p>
     </div>
   );

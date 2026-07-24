@@ -415,10 +415,10 @@ export function FileExplorer({
               {renderNode(importedNode)}
             </div>
           )}
-          {!showImportedOnly && workspacePath && rootNode?.children?.map(renderNode)}
-          {((showImportedOnly && !importedNode) || (!showImportedOnly && (!workspacePath || !rootNode || !rootNode.children || rootNode.children.length === 0))) && (
+          {!showImportedOnly && rootNode?.children?.map(renderNode)}
+          {((showImportedOnly && !importedNode) || (!showImportedOnly && (!rootNode || !rootNode.children || rootNode.children.length === 0))) && (
             <p className="text-xs text-muted-foreground text-center py-6">
-              {!workspacePath ? 'Please select a folder to view files.' : 'No files mapped in workspace.'}
+              No supported files found in the active workspace.
             </p>
           )}
         </>

@@ -314,7 +314,7 @@ export function ChatMessageList({
   }, [messages, streaming, streamingContent]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-4">
+    <div className="mx-auto max-w-4xl space-y-5 pb-4">
       {messages.map((message, index) => (
         <div
           key={`${message.role}-${index}`}
@@ -323,14 +323,14 @@ export function ChatMessageList({
           }`}
         >
           <div
-            className={`flex gap-4 max-w-[85%] rounded-3xl border p-5 ${
+            className={`flex gap-3.5 max-w-[82%] rounded-2xl border p-4 md:p-5 ${
               message.role === 'assistant'
-                ? 'flex-row border-border bg-card/90'
-                : 'flex-row-reverse border-foreground/10 bg-foreground/[0.04]'
+                ? 'flex-row border-border bg-card/90 shadow-sm'
+                : 'flex-row-reverse border-foreground/10 bg-foreground/[0.05]'
             }`}
           >
             <div
-              className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl ${
+              className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${
                 message.role === 'assistant'
                   ? 'bg-foreground text-background'
                   : 'bg-background text-foreground'

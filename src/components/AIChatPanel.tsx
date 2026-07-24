@@ -112,7 +112,7 @@ export default function AIChatPanel({
   const [streaming, setStreaming] = useState(false);
   const [streamingContent, setStreamingContent] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [sidebarWidth, setSidebarWidth] = useState(280);
+  const [sidebarWidth, setSidebarWidth] = useState(250);
   const [sidebarResizing, setSidebarResizing] = useState(false);
 
   const abortRef = useRef<(() => void) | null>(null);
@@ -235,7 +235,7 @@ export default function AIChatPanel({
   }, []);
 
   const clampSidebarWidth = useCallback((width: number) => {
-    return Math.min(520, Math.max(260, width));
+    return Math.min(400, Math.max(220, width));
   }, []);
 
   const handleSidebarResizeStart = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
@@ -327,6 +327,7 @@ export default function AIChatPanel({
               mode,
               model,
               file_context: fileContext || undefined,
+              active_files: attachedFiles,
             }),
           },
           (chunk) => {
@@ -379,7 +380,7 @@ export default function AIChatPanel({
   }, [handleSend]);
 
   return (
-    <div className="flex h-full min-h-0 overflow-hidden rounded-[28px] border border-border/70 bg-card/70 shadow-2xl shadow-black/10">
+    <div className="flex h-full min-h-0 overflow-hidden rounded-2xl border border-border/80 bg-card/75 shadow-[0_14px_40px_rgba(3,8,20,0.08)]">
       {/* Sidebar */}
       <div
         className={`relative border-r border-border/80 bg-muted/20 transition-[width] duration-300 ${
@@ -411,7 +412,7 @@ export default function AIChatPanel({
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col bg-background/80">
         {/* Toolbar */}
-        <div className="flex items-center justify-between border-b border-border/80 px-4 py-4">
+        <div className="flex items-center justify-between border-b border-border/80 px-4 py-3 md:px-5">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen((s) => !s)}
@@ -425,22 +426,22 @@ export default function AIChatPanel({
               )}
             </button>
             <div>
-              <p className="text-sm font-semibold text-foreground">
-                Thedal AI Studio
+              <p className="text-sm font-semibold tracking-tight text-foreground">
+                Workspace
               </p>
               <p className="text-xs text-muted-foreground">
-                Persistent project guidance with code-ready responses
+                Ask, build, and improve your project
               </p>
             </div>
           </div>
-          <div className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 shadow-[0_2px_10px_rgba(16,185,129,0.05)]">
+          <div className="hidden rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 sm:flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             OpenRouter Connected
           </div>
         </div>
 
         {/* Messages area */}
-        <div className="flex-1 overflow-y-auto px-4 py-5 md:px-6">
+        <div className="flex-1 overflow-y-auto px-4 py-5 md:px-8">
           {messages.length === 0 && !streaming && !loadingMessages ? (
             <WelcomeScreen onSend={handleSend} />
           ) : (
@@ -456,7 +457,7 @@ export default function AIChatPanel({
         <FileTray attachedFiles={attachedFiles} onRemoveFile={onRemoveFile} />
 
         {/* Input */}
-        <div className="border-t border-border/80 bg-card/80 p-4">
+        <div className="border-t border-border/80 bg-card/90 p-3 md:p-4">
           <ChatInput
             value={input}
             onChange={setInput}

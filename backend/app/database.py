@@ -38,6 +38,34 @@ def init_db():
         )
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_ai_threads_user_updated ON ai_threads(user_id, updated_at DESC)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_ai_messages_thread_created ON ai_messages(thread_id, created_at ASC)")
+        thread_columns = {row[1] for row in cursor.execute("PRAGMA table_info(ai_threads)").fetchall()}
+        if "active_files" not in thread_columns:
+            cursor.execute("ALTER TABLE ai_threads ADD COLUMN active_files TEXT NOT NULL DEFAULT '[]'")
+
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS IndexedFile (
+                path TEXT PRIMARY KEY,
+                content TEXT NOT NULL,
+                hash TEXT NOT NULL,
+                lineCount INTEGER NOT NULL,
+                updatedAt TEXT NOT NULL
+            )
+            """
+        )
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS WorkspaceCheckpoint (
+                id TEXT PRIMARY KEY,
+                userId TEXT NOT NULL,
+                filePath TEXT NOT NULL,
+                beforeContent TEXT NOT NULL,
+                afterContent TEXT NOT NULL,
+                createdAt TEXT NOT NULL
+            )
+            """
+        )
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_checkpoint_user_created ON WorkspaceCheckpoint(userId, createdAt DESC)")
         
         # New Tables for Workspace features
         cursor.execute(

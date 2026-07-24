@@ -54,3 +54,20 @@ model UsageLog {
   createdAt        DateTime @default(now())
 }
 
+model IndexedFile {
+  path      String   @id
+  content   String
+  hash      String
+  lineCount Int
+  updatedAt DateTime @updatedAt
+}
+
+model WorkspaceCheckpoint {
+  id            String   @id @default(uuid())
+  userId        String
+  filePath      String
+  beforeContent String
+  afterContent  String
+  createdAt     DateTime @default(now())
+}
+

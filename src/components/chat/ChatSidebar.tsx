@@ -31,21 +31,21 @@ export function ChatSidebar({
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="border-b border-border/80 p-4">
+      <div className="border-b border-border/80 p-3">
         <button
           onClick={onNewChat}
-          className="flex w-full items-center justify-between rounded-2xl border border-border bg-background/80 px-4 py-3 text-[13px] font-semibold text-foreground transition hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50"
+          className="flex w-full items-center justify-between rounded-xl bg-foreground px-3.5 py-2.5 text-[13px] font-semibold text-background shadow-sm transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50"
         >
           <span className="flex items-center gap-2">
             <Plus className="h-4 w-4" />
             New chat
           </span>
-          <MessageSquarePlus className="h-4 w-4 text-muted-foreground" />
+          <MessageSquarePlus className="h-4 w-4 opacity-70" />
         </button>
       </div>
 
       {/* Thread list label */}
-      <div className="px-4 pt-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+      <div className="px-4 pt-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
         Saved threads
       </div>
 
@@ -78,7 +78,7 @@ export function ChatSidebar({
 
       {/* Sign out button at the bottom */}
       {onLogout && (
-        <div className="border-t border-border/80 p-4">
+        <div className="border-t border-border/80 p-3">
           <button
             onClick={onLogout}
             className="flex w-full items-center gap-2 rounded-xl border border-border bg-background/80 px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-all focus:outline-none cursor-pointer"

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { X, Check, ToggleLeft, ToggleRight } from 'lucide-react';
+import { X, Check, RotateCcw, ToggleLeft, ToggleRight } from 'lucide-react';
 import { useToast } from '@/components/ui/ToastProvider';
 
 interface DiffPreviewPanelProps {
@@ -80,6 +80,8 @@ export function DiffPreviewPanel({
   const { success: toastSuccess, error: toastError } = useToast();
   const [viewMode, setViewMode] = useState<'unified' | 'split'>('unified');
   const [applying, setApplying] = useState(false);
+  const [checkpointId, setCheckpointId] = useState<string | null>(null);
+  const [rollingBack, setRollingBack] = useState(false);
 
   const diffLines = useMemo(() => {
     return computeDiff(originalContent || '', modifiedContent || '');
@@ -96,9 +98,10 @@ export function DiffPreviewPanel({
         body: JSON.stringify({ path, content: modifiedContent }),
       });
       if (res.ok) {
-        toastSuccess(`Successfully applied changes to ${path.split('/').pop()}`);
+        const data = await res.json() as { checkpoint_id?: string };
+        setCheckpointId(data.checkpoint_id ?? null);
+        toastSuccess(`Applied changes to ${path.split('/').pop()}. A rollback checkpoint was saved.`);
         onConfirmApply();
-        onClose();
       } else {
         const errData = await res.json();
         toastError(errData.detail || 'Failed to apply changes.');
@@ -107,6 +110,26 @@ export function DiffPreviewPanel({
       toastError('Failed to apply changes.');
     } finally {
       setApplying(false);
+    }
+  };
+
+  const handleRollback = async () => {
+    if (!checkpointId) return;
+    setRollingBack(true);
+    try {
+      const res = await fetch('/api/workspace/rollback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ checkpoint_id: checkpointId }),
+      });
+      if (!res.ok) throw new Error();
+      toastSuccess(`Restored ${path.split('/').pop()} from its checkpoint.`);
+      setCheckpointId(null);
+      onClose();
+    } catch {
+      toastError('Could not restore the checkpoint.');
+    } finally {
+      setRollingBack(false);
     }
   };
 
@@ -243,12 +266,22 @@ export function DiffPreviewPanel({
           </button>
           <button
             onClick={handleApply}
-            disabled={applying}
+            disabled={applying || Boolean(checkpointId)}
             className="flex items-center gap-1.5 px-5 py-2 rounded-2xl bg-foreground text-background text-xs font-semibold hover:opacity-90 transition disabled:opacity-50 cursor-pointer"
           >
             <Check className="h-4 w-4" />
             {applying ? 'Applying...' : 'Confirm & Apply'}
           </button>
+          {checkpointId && (
+            <button
+              onClick={() => void handleRollback()}
+              disabled={rollingBack}
+              className="flex items-center gap-1.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-2 text-xs font-semibold text-amber-600 transition hover:bg-amber-500/15 disabled:opacity-50 dark:text-amber-300 cursor-pointer"
+            >
+              <RotateCcw className="h-4 w-4" />
+              {rollingBack ? 'Restoring...' : 'Rollback'}
+            </button>
+          )}
         </div>
 
       </div>

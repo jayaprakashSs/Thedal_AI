@@ -142,6 +142,17 @@ def verify_thread_owner(
         raise NotFoundError("Thread not found.")
 
 
+def set_active_files(
+    db: sqlite3.Connection,
+    thread_id: str,
+    active_files: list[str],
+) -> None:
+    """Persist the currently mentioned project files for this conversation."""
+    safe_paths = [path for path in dict.fromkeys(active_files) if path and not path.startswith("@")][:12]
+    db.execute("UPDATE ai_threads SET active_files = ? WHERE id = ?", (json.dumps(safe_paths), thread_id))
+    db.commit()
+
+
 async def stream_chat_response(
     messages_payload: list[dict],
     thread_id: Optional[str],

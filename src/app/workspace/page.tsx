@@ -164,13 +164,13 @@ export default function WorkspacePage() {
   }, [previewFile, previewContent, toastSuccess]);
 
   return (
-    <div className="min-h-screen h-screen flex flex-col bg-background text-foreground overflow-hidden">
+    <div className="h-dvh min-h-screen flex flex-col bg-background text-foreground overflow-hidden">
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <nav className="z-40 border-b border-border/70 bg-card/45 px-4 py-3 backdrop-blur select-none">
-        <div className="mx-auto flex items-center justify-between gap-4">
+      <nav className="z-40 border-b border-border/70 bg-background/80 px-4 py-3 backdrop-blur-xl select-none md:px-6">
+        <div className="mx-auto flex max-w-[1800px] items-center justify-between gap-4">
           {/* Logo */}
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-foreground text-background text-base font-bold shadow-lg">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground text-background text-base font-bold shadow-sm">
               Ω
             </div>
             <div>
@@ -180,7 +180,7 @@ export default function WorkspacePage() {
           </div>
 
           {/* Center selectors: Mode selector and Model selector */}
-          <div className="hidden lg:flex items-center gap-4">
+          <div className="hidden xl:flex items-center gap-3">
             <ModeSelector activeMode={mode} onChange={setMode} />
             <ModelSelector value={model} onChange={setModel} />
           </div>
@@ -190,7 +190,7 @@ export default function WorkspacePage() {
 
             <button
               onClick={() => router.push('/settings')}
-              className="flex items-center gap-1.5 rounded-xl border border-border bg-card/85 px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-all focus:outline-none cursor-pointer"
+              className="flex items-center gap-1.5 rounded-xl border border-border bg-card/85 px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:border-foreground/20 hover:text-foreground transition-all focus:outline-none cursor-pointer"
             >
               <Settings className="h-3.5 w-3.5" />
               Settings
@@ -208,18 +208,18 @@ export default function WorkspacePage() {
       </nav>
 
       {/* Mobile only selector bar */}
-      <div className="lg:hidden flex flex-col gap-2 p-3 border-b border-border bg-card/25 select-none">
+      <div className="xl:hidden flex flex-col gap-2 p-3 border-b border-border bg-card/25 select-none">
         <ModeSelector activeMode={mode} onChange={setMode} />
         <ModelSelector value={model} onChange={setModel} />
       </div>
 
       {/* ── Main three column container ─────────────────────────────────── */}
-      <main className="flex-1 flex min-h-0 overflow-hidden relative">
+      <main className="relative flex min-h-0 flex-1 gap-3 overflow-hidden p-3 md:p-4">
         {/* Background gradient */}
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(244,114,182,0.06),transparent_35%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.08),transparent_40%)]" />
 
         {/* 1. Left/Center panel: Chat assistant */}
-        <section className="flex-1 min-w-0 h-full p-4">
+        <section className="flex-1 min-w-0 h-full">
           <AIChatPanel
             mode={mode}
             model={model}
@@ -236,20 +236,20 @@ export default function WorkspacePage() {
 
         {/* 2. Right panel: Collapsible tools container */}
         <section
-          className={`h-full border-l border-border/80 bg-card/45 backdrop-blur-md flex flex-col transition-all duration-300 ${
-            rightPanelOpen ? 'w-96' : 'w-0 overflow-hidden border-l-0'
+          className={`hidden h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/70 shadow-sm backdrop-blur-xl transition-all duration-300 xl:flex ${
+            rightPanelOpen ? 'w-[340px]' : 'w-0 border-transparent opacity-0'
           }`}
         >
           {rightPanelOpen && (
             <div className="flex-1 flex flex-col min-h-0">
               {/* Tab Navigation header */}
-              <div className="flex border-b border-border bg-muted/20 select-none">
+              <div className="flex border-b border-border bg-muted/20 p-1.5 select-none">
                 <button
                   onClick={() => setActiveTab('files')}
-                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
+                  className={`flex-1 rounded-lg py-2 text-[10px] font-bold uppercase tracking-wide flex items-center justify-center gap-1 transition-all cursor-pointer ${
                     activeTab === 'files'
-                      ? 'border-foreground text-foreground'
-                      : 'border-transparent text-muted-foreground hover:text-foreground'
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
                   }`}
                   title="Project Explorer"
                 >
@@ -259,10 +259,10 @@ export default function WorkspacePage() {
 
                 <button
                   onClick={() => setActiveTab('skills')}
-                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
+                  className={`flex-1 rounded-lg py-2 text-[10px] font-bold uppercase tracking-wide flex items-center justify-center gap-1 transition-all cursor-pointer ${
                     activeTab === 'skills'
-                      ? 'border-foreground text-foreground'
-                      : 'border-transparent text-muted-foreground hover:text-foreground'
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
                   }`}
                   title="Thedal AI Skills"
                 >
@@ -272,10 +272,10 @@ export default function WorkspacePage() {
 
                 <button
                   onClick={() => setActiveTab('templates')}
-                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
+                  className={`flex-1 rounded-lg py-2 text-[10px] font-bold uppercase tracking-wide flex items-center justify-center gap-1 transition-all cursor-pointer ${
                     activeTab === 'templates'
-                      ? 'border-foreground text-foreground'
-                      : 'border-transparent text-muted-foreground hover:text-foreground'
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
                   }`}
                   title="Prompt Presets"
                 >
@@ -284,10 +284,10 @@ export default function WorkspacePage() {
                 </button>
                 <button
                   onClick={() => setActiveTab('diagnostics')}
-                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
+                  className={`flex-1 rounded-lg py-2 text-[10px] font-bold uppercase tracking-wide flex items-center justify-center gap-1 transition-all cursor-pointer ${
                     activeTab === 'diagnostics'
-                      ? 'border-foreground text-foreground'
-                      : 'border-transparent text-muted-foreground hover:text-foreground'
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
                   }`}
                   title="Diagnostics Scan"
                 >
@@ -373,7 +373,7 @@ export default function WorkspacePage() {
         {/* Panel collapse toggle button */}
         <button
           onClick={() => setRightPanelOpen((open) => !open)}
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-30 h-10 w-6 flex items-center justify-center rounded-xl border border-border bg-card/90 text-muted-foreground hover:text-foreground hover:shadow shadow-md transition cursor-pointer"
+          className="absolute right-5 top-1/2 z-30 hidden h-9 w-7 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-sm transition hover:text-foreground xl:flex cursor-pointer"
           aria-label={rightPanelOpen ? 'Collapse utilities panel' : 'Expand utilities panel'}
         >
           {rightPanelOpen ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}

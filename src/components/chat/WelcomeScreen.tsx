@@ -15,17 +15,16 @@ interface WelcomeScreenProps {
 
 export function WelcomeScreen({ onSend }: WelcomeScreenProps) {
   return (
-    <div className="mx-auto flex h-full max-w-3xl flex-col items-center justify-center text-center px-4">
-      <div className="rounded-[32px] border border-border bg-card px-8 py-10 shadow-xl w-full">
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-foreground text-background text-xl font-bold shadow-lg">
+    <div className="mx-auto flex h-full max-w-3xl flex-col items-center justify-center px-4 text-center">
+      <div className="w-full rounded-3xl border border-border bg-card/80 px-6 py-8 shadow-[0_16px_40px_rgba(3,8,20,0.08)] md:px-10 md:py-10">
+        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-foreground text-background text-lg font-bold shadow-sm">
           Ω
         </div>
-        <h2 className="text-2xl font-semibold text-foreground">
-          Ask for product, code, or analytics help
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+          What would you like to build?
         </h2>
         <p className="mt-3 text-sm text-muted-foreground leading-6">
-          This workspace keeps your threads, so you can continue multi-step
-          implementation work instead of starting from zero each time.
+          Ask a question, attach a file, or use <span className="font-mono text-foreground/80">@local</span> to give the AI your active project context.
         </p>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -33,7 +32,7 @@ export function WelcomeScreen({ onSend }: WelcomeScreenProps) {
             <button
               key={suggestion}
               onClick={() => onSend(suggestion)}
-              className="rounded-2xl border border-border bg-background p-4 text-left text-sm text-foreground transition hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50"
+              className="rounded-xl border border-border bg-background/70 p-4 text-left text-sm text-foreground transition hover:border-foreground/25 hover:bg-background hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50"
             >
               <Lightbulb className="mb-2 h-3.5 w-3.5 text-amber-500" />
               {suggestion}

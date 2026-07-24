@@ -16,6 +16,7 @@ class ChatRequest(BaseModel):
     mode: Optional[str] = "general"
     model: Optional[str] = None
     file_context: Optional[str] = ""
+    active_files: List[str] = []
 
 
 
@@ -26,6 +27,16 @@ class CreateThreadRequest(BaseModel):
 class ApplyDiffRequest(BaseModel):
     path: str
     content: str
+
+
+class RollbackCheckpointRequest(BaseModel):
+    checkpoint_id: str
+
+
+class ComposerRequest(BaseModel):
+    task: str
+    paths: List[str]
+    model: Optional[str] = None
 
 
 class RenameThreadRequest(BaseModel):

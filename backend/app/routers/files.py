@@ -4,8 +4,9 @@ files.py — Endpoints for workspace files, file preview, and codebase diagnosti
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
+from ..database import get_db
 from ..utils.auth import get_current_user
-from ..services import project_service
+from ..services import indexing_service, project_service
 
 router = APIRouter(prefix="/api/project", tags=["project"])
 
@@ -74,3 +75,28 @@ def search_workspace(
 ):
     """Search workspace files and code symbols on the fly."""
     return {"results": project_service.search_workspace(q)}
+
+
+@router.post("/index")
+def reindex_workspace(
+    current_user: dict = Depends(get_current_user),
+    db = Depends(get_db),
+):
+    return indexing_service.reindex_project(db)
+
+
+@router.get("/index/status")
+def workspace_index_status(
+    current_user: dict = Depends(get_current_user),
+    db = Depends(get_db),
+):
+    return indexing_service.index_status(db)
+
+
+@router.get("/index/search")
+def search_index(
+    q: str = Query(..., min_length=1),
+    current_user: dict = Depends(get_current_user),
+    db = Depends(get_db),
+):
+    return {"results": indexing_service.search_index(db, q)}
