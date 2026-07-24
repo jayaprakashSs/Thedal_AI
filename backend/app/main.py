@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import ALLOWED_ORIGINS, validate_config
 from .database import init_db
-from .routers import auth, ai, health, files, prompts, usage, settings
+from .routers import auth, ai, health, files, prompts, usage, settings, requirements
 from .utils.errors import register_exception_handlers
 from .utils.logger import get_logger
 
@@ -59,5 +59,6 @@ app.include_router(files.router)
 app.include_router(prompts.router)
 app.include_router(usage.router)
 app.include_router(settings.router)
+app.include_router(requirements.router)
 
 logger.info("Thedal AI backend started", extra={"allowed_origins": ALLOWED_ORIGINS})

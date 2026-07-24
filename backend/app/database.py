@@ -132,6 +132,40 @@ def init_db():
         )
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_user_settings_user ON UserSettings(userId)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_user_secrets_user ON UserSecrets(userId)")
+
+        # ── Update Orchestrator ─────────────────────────────────────────────
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS FeatureRequest (
+                id        TEXT PRIMARY KEY,
+                rawInput  TEXT NOT NULL,
+                status    TEXT NOT NULL DEFAULT 'pending',
+                createdAt TEXT NOT NULL
+            )
+            """
+        )
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS UpdateTask (
+                id               TEXT PRIMARY KEY,
+                featureRequestId TEXT NOT NULL,
+                title            TEXT NOT NULL,
+                targetFiles      TEXT NOT NULL DEFAULT '[]',
+                description      TEXT NOT NULL,
+                taskOrder        INTEGER NOT NULL DEFAULT 0,
+                status           TEXT NOT NULL DEFAULT 'pending',
+                diffApplied      TEXT,
+                errorMessage     TEXT,
+                retryCount       INTEGER NOT NULL DEFAULT 0,
+                createdAt        TEXT NOT NULL,
+                updatedAt        TEXT NOT NULL,
+                FOREIGN KEY(featureRequestId) REFERENCES FeatureRequest(id) ON DELETE CASCADE
+            )
+            """
+        )
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_update_task_request ON UpdateTask(featureRequestId, taskOrder ASC)"
+        )
         
         # Seed some default prompt templates if empty
         cursor.execute("SELECT COUNT(*) FROM PromptTemplate")

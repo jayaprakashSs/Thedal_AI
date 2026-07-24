@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Settings,
   Compass,
+  Layers,
 } from 'lucide-react';
 import AIChatPanel from '@/components/AIChatPanel';
 import { FileExplorer } from '@/components/workspace/FileExplorer';
@@ -24,11 +25,12 @@ import { ModelSelector } from '@/components/chat/ModelSelector';
 import { useTheme } from '@/components/ThemeProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 import { CodeEditor } from '@/components/CodeEditor';
+import UpdateOrchestratorPanel from '@/components/workspace/UpdateOrchestratorPanel';
 import { apiFetch } from '@/lib/api';
 import type { AssistantMode } from '@/types/ai';
 import type { SettingsState } from '@/types/settings';
 
-type WorkspaceTab = 'files' | 'skills' | 'templates' | 'diagnostics';
+type WorkspaceTab = 'files' | 'skills' | 'templates' | 'diagnostics' | 'tasks';
 
 export default function WorkspacePage() {
   const router = useRouter();
@@ -295,6 +297,19 @@ export default function WorkspacePage() {
                   <Activity className="h-3.5 w-3.5" />
                   Health
                 </button>
+
+                <button
+                  onClick={() => setActiveTab('tasks')}
+                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer ${
+                    activeTab === 'tasks'
+                      ? 'border-foreground text-foreground'
+                      : 'border-transparent text-muted-foreground hover:text-foreground'
+                  }`}
+                  title="Feature Update Orchestrator"
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  Tasks
+                </button>
               </div>
 
               {/* Preview header if a file is being reviewed */}
@@ -362,6 +377,8 @@ export default function WorkspacePage() {
                   <SkillsList />
                 ) : activeTab === 'templates' ? (
                   <PromptTemplates onSelectPrompt={handleSelectTemplate} />
+                ) : activeTab === 'tasks' ? (
+                  <UpdateOrchestratorPanel />
                 ) : (
                   <DiagnosticsPanel onExplainError={handleExplainError} />
                 )}
