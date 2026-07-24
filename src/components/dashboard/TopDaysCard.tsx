@@ -1,7 +1,10 @@
 'use client';
 
 import React from 'react';
-import type { InsightPoint } from '@/types/dashboard';
+export interface InsightPoint {
+  label: string;
+  value: number;
+}
 
 interface TopDaysCardProps {
   topRevenueDays?: InsightPoint[];

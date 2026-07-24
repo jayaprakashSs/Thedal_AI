@@ -124,7 +124,7 @@ export function SkillsList() {
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search copilot skills..."
+            placeholder="Search Thedal AI skills..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-border bg-background/50 text-foreground placeholder:text-muted-foreground outline-none focus:border-foreground/30 transition-all"

@@ -14,7 +14,7 @@ export function DashboardHero() {
         Your AI console now blends metrics visibility with persistent implementation threads.
       </h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-        Use the left side to spot trends quickly, then hand those findings to the copilot on the right
+        Use the left side to spot trends quickly, then hand those findings to Thedal AI on the right
         for SQL, code changes, or product recommendations without losing conversation history.
       </p>
     </div>

@@ -426,15 +426,16 @@ export default function AIChatPanel({
             </button>
             <div>
               <p className="text-sm font-semibold text-foreground">
-                Thedal AI Copilot
+                Thedal AI Studio
               </p>
               <p className="text-xs text-muted-foreground">
                 Persistent project guidance with code-ready responses
               </p>
             </div>
           </div>
-          <div className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-600 dark:text-amber-300">
-            OpenRouter connected
+          <div className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 shadow-[0_2px_10px_rgba(16,185,129,0.05)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            OpenRouter Connected
           </div>
         </div>
 

@@ -265,7 +265,7 @@ export default function WorkspacePage() {
                       ? 'border-foreground text-foreground'
                       : 'border-transparent text-muted-foreground hover:text-foreground'
                   }`}
-                  title="Copilot Skills"
+                  title="Thedal AI Skills"
                 >
                   <Compass className="h-3.5 w-3.5" />
                   Skills

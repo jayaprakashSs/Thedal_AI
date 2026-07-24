@@ -7,6 +7,27 @@ import { useTheme } from '@/components/ThemeProvider';
 
 const cn = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(' ');
 
+const normalizeLang = (l: string): string => {
+  const normalized = (l || '').toLowerCase().trim();
+  if (normalized === 'ht' || normalized === 'html') return 'html';
+  if (normalized === 'js' || normalized === 'javascript') return 'javascript';
+  if (normalized === 'ts' || normalized === 'typescript') return 'typescript';
+  if (normalized === 'py' || normalized === 'python') return 'python';
+  if (normalized === 'rb' || normalized === 'ruby') return 'ruby';
+  if (normalized === 'sh' || normalized === 'bash' || normalized === 'shell') return 'shell';
+  if (normalized === 'yml' || normalized === 'yaml') return 'yaml';
+  if (normalized === 'md' || normalized === 'markdown') return 'markdown';
+  
+  const supported = [
+    'html', 'css', 'javascript', 'typescript', 'jsx', 'tsx', 'json', 'yaml', 
+    'markdown', 'python', 'sql', 'bash', 'shell', 'docker', 'dockerfile', 
+    'rust', 'go', 'cpp', 'c', 'java', 'text', 'txt'
+  ];
+  if (supported.includes(normalized)) return normalized;
+  return 'text';
+};
+
+
 interface CopyButtonProps {
   content: string;
   className?: string;
@@ -105,6 +126,7 @@ export function CodeEditor({
   });
   const isInView = !inView || inViewResult;
 
+
   React.useEffect(() => {
     if (!visibleCode.length || !isInView) {
       return;
@@ -114,8 +136,9 @@ export function CodeEditor({
       try {
         const { codeToHtml } = await import('shiki');
 
+        const finalLang = normalizeLang(lang);
         const highlighted = await codeToHtml(visibleCode, {
-          lang,
+          lang: finalLang,
           themes: {
             light: themes.light,
             dark: themes.dark,
