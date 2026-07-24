@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState } from 'react';
-import { Send, Square, File, Code } from 'lucide-react';
+import { Send, Square, File, Code, Paperclip, Loader2 } from 'lucide-react';
 
 interface ChatInputProps {
   value: string;
@@ -12,6 +12,25 @@ interface ChatInputProps {
   streaming?: boolean;
   placeholder?: string;
   onAttachFile?: (path: string, content: string) => void;
+}
+
+type SearchResult = {
+  type: 'file' | 'symbol';
+  path: string;
+  name: string;
+  detail?: string;
+  snippet?: string;
+};
+
+type ProjectTreeNode = {
+  path: string;
+  type: 'file' | 'directory';
+  children?: ProjectTreeNode[];
+};
+
+function collectProjectFiles(node: ProjectTreeNode): string[] {
+  if (node.type === 'file') return [node.path];
+  return (node.children ?? []).flatMap(collectProjectFiles);
 }
 
 export function ChatInput({
@@ -25,13 +44,16 @@ export function ChatInput({
   onAttachFile,
 }: ChatInputProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   // Search Autocomplete state
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [dropdownIndex, setDropdownIndex] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [atIndex, setAtIndex] = useState(-1);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -44,7 +66,6 @@ export function ChatInput({
   // Debounced search fetch
   useEffect(() => {
     if (!showDropdown) {
-      setSearchResults([]);
       return;
     }
 
@@ -88,7 +109,7 @@ export function ChatInput({
     setShowDropdown(false);
   };
 
-  const handleSelectResult = async (item: any) => {
+  const handleSelectResult = async (item: SearchResult) => {
     const textarea = textareaRef.current;
     if (!textarea) return;
 
@@ -122,6 +143,32 @@ export function ChatInput({
     }
   };
 
+  const handleAttachLocalProject = async () => {
+    if (!onAttachFile) return;
+
+    setShowDropdown(false);
+    setSearchResults([]);
+    try {
+      const response = await fetch('/api/project/files');
+      if (!response.ok) throw new Error('Unable to read the active project folder.');
+
+      const projectTree = (await response.json()) as ProjectTreeNode;
+      const files = collectProjectFiles(projectTree).slice(0, 300);
+      const summary = [
+        'Active local project folder (the default workspace).',
+        'Use this project as the scope for the user request.',
+        '',
+        'Project files:',
+        ...files.map((path) => `- ${path}`),
+      ].join('\n');
+
+      onAttachFile('@local', summary);
+      onChange(value.replace(/@local[^\s]*/i, '@local '));
+    } catch {
+      setUploadError('The active local project folder could not be loaded.');
+    }
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (showDropdown && searchResults.length > 0) {
       if (e.key === 'ArrowDown') {
@@ -152,10 +199,48 @@ export function ChatInput({
     }
   };
 
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !onAttachFile) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError('Choose a file smaller than 5 MB.');
+      return;
+    }
+
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const content = await file.text();
+      onAttachFile(`upload/${file.name}`, content);
+    } catch {
+      setUploadError('This file could not be read. Please choose a text file.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
     <div className="relative w-full">
       {/* Search dropdown */}
-      {showDropdown && searchResults.length > 0 && (
+      {showDropdown && searchQuery.toLowerCase().startsWith('local') && onAttachFile && (
+        <div className="absolute bottom-full mb-3 left-0 w-full rounded-2xl border border-border bg-card/95 p-2 shadow-2xl z-50">
+          <button
+            type="button"
+            onClick={() => void handleAttachLocalProject()}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs text-foreground transition hover:bg-foreground/[0.05] cursor-pointer"
+          >
+            <Code className="h-4 w-4 text-amber-500" />
+            <span>
+              <span className="block font-semibold">@local — active project folder</span>
+              <span className="block pt-0.5 text-[10px] text-muted-foreground">Add the default project structure to AI context.</span>
+            </span>
+          </button>
+        </div>
+      )}
+
+      {showDropdown && !searchQuery.toLowerCase().startsWith('local') && searchResults.length > 0 && (
         <div className="absolute bottom-full mb-3 left-0 w-full max-h-60 overflow-y-auto rounded-2xl border border-border bg-card/95 backdrop-blur-md shadow-2xl p-2 z-50 flex flex-col gap-0.5">
           {searchResults.map((item, idx) => (
             <button
@@ -187,6 +272,10 @@ export function ChatInput({
         </div>
       )}
 
+      {uploadError && (
+        <p className="mb-2 text-xs text-red-500" role="alert">{uploadError}</p>
+      )}
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -194,6 +283,23 @@ export function ChatInput({
         }}
         className="flex items-end gap-3 rounded-[26px] border border-border bg-background px-4 py-3"
       >
+        <input
+          ref={fileInputRef}
+          type="file"
+          className="sr-only"
+          onChange={(event) => void handleFileUpload(event)}
+          aria-label="Upload a file for AI context"
+        />
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={disabled || streaming || uploading || !onAttachFile}
+          className="flex-shrink-0 rounded-xl p-2.5 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          title="Upload a file for AI context"
+          aria-label="Upload a file for AI context"
+        >
+          {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
+        </button>
         <textarea
           ref={textareaRef}
           value={value}
@@ -226,6 +332,9 @@ export function ChatInput({
           </button>
         )}
       </form>
+      <p className="mt-2 px-1 text-[11px] text-muted-foreground">
+        Attach a file with the paperclip, type <span className="font-mono text-foreground/80">@</span> to add a project file, or use <span className="font-mono text-foreground/80">@local</span> for the default project folder.
+      </p>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { User, Save, Check, GitCompare } from 'lucide-react';
+import { User, Save, Check, GitCompare, Copy, ClipboardCheck } from 'lucide-react';
 import { CodeEditor } from '@/components/CodeEditor';
 import { useToast } from '@/components/ui/ToastProvider';
 import { DiffPreviewPanel } from '@/components/workspace/DiffPreviewPanel';
@@ -230,6 +230,34 @@ function MarkdownContent({ content }: { content: string }) {
   );
 }
 
+function CopyResponseButton({ content }: { content: string }) {
+  const { success: toastSuccess, error: toastError } = useToast();
+  const [copied, setCopied] = React.useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopied(true);
+      toastSuccess('AI response copied.');
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toastError('Could not copy the AI response.');
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={() => void handleCopy()}
+      className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/70 px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:text-foreground hover:bg-muted cursor-pointer"
+      title="Copy AI response"
+    >
+      {copied ? <ClipboardCheck className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied ? 'Copied' : 'Copy response'}
+    </button>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Streaming skeleton
 // ---------------------------------------------------------------------------
@@ -316,7 +344,10 @@ export function ChatMessageList({
             </div>
             <div className="min-w-0 flex-1 text-sm text-foreground">
               {message.role === 'assistant' ? (
-                <MarkdownContent content={message.content} />
+                <>
+                  <MarkdownContent content={message.content} />
+                  <CopyResponseButton content={message.content} />
+                </>
               ) : (
                 <p className="whitespace-pre-wrap leading-7">{message.content}</p>
               )}

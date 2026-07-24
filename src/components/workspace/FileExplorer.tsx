@@ -374,7 +374,7 @@ export function FileExplorer({
           Active Workspace Root:
         </div>
         <div className="text-[11px] font-mono break-all bg-foreground/[0.03] px-2 py-1.5 rounded-lg border border-border/40 text-foreground mb-3 min-h-[30px] flex items-center">
-          {showImportedOnly ? 'Opened Local Folder' : (workspacePath === null ? 'Loading...' : workspacePath)}
+          {showImportedOnly ? 'Opened Local Folder' : (workspacePath === null ? 'Loading...' : (workspacePath || 'Default local project folder'))}
         </div>
 
         <button
