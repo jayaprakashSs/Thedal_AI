@@ -1,48 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf9fd;
-  --foreground: #1a1b1e;
-  --card: #ffffff;
-  --card-foreground: #1a1b1e;
-  --popover: #ffffff;
-  --popover-foreground: #1a1b1e;
-  --primary: #005bbf;
-  --primary-foreground: #ffffff;
-  --secondary: #e1e3e4;
-  --secondary-foreground: #191c1d;
-  --muted: #efedf1;
-  --muted-foreground: #5c5f60;
-  --accent: #d8e2ff;
-  --accent-foreground: #001a41;
-  --destructive: #ba1a1a;
-  --destructive-foreground: #ffffff;
-  --border: #c1c6d6;
-  --input: #e3e2e6;
-  --ring: #005bbf;
-  --radius: 0.75rem;
+  --background: #f4f7fb;
+  --foreground: #0c1220;
+  --card: rgba(255, 255, 255, 0.78);
+  --card-foreground: #0c1220;
+  --popover: rgba(255, 255, 255, 0.95);
+  --popover-foreground: #0c1220;
+  --primary: #0f172a;
+  --primary-foreground: #eff6ff;
+  --secondary: #e8eef9;
+  --secondary-foreground: #10203b;
+  --muted: #e6edf7;
+  --muted-foreground: #5f6c85;
+  --accent: #dbe7ff;
+  --accent-foreground: #10203b;
+  --destructive: #dc2626;
+  --destructive-foreground: #fef2f2;
+  --border: rgba(84, 102, 138, 0.18);
+  --input: rgba(84, 102, 138, 0.18);
+  --ring: rgba(77, 163, 255, 0.6);
+  --radius: 1rem;
 }
 
 .dark {
-  --background: #051424;
-  --foreground: #d4e4fa;
-  --card: #122131;
-  --card-foreground: #d4e4fa;
-  --popover: #1c2b3c;
-  --popover-foreground: #d4e4fa;
-  --primary: #2f6bff;
-  --primary-foreground: #ffffff;
-  --secondary: #273647;
-  --secondary-foreground: #d4e4fa;
-  --muted: #0d1c2d;
-  --muted-foreground: #8d90a1;
-  --accent: #1c2b3c;
-  --accent-foreground: #b5c4ff;
-  --destructive: #ffb4ab;
-  --destructive-foreground: #690005;
-  --border: rgba(141, 144, 161, 0.22);
-  --input: rgba(141, 144, 161, 0.22);
-  --ring: #2f6bff;
+  --background: #061018;
+  --foreground: #eef4ff;
+  --card: rgba(10, 18, 29, 0.72);
+  --card-foreground: #eef4ff;
+  --popover: rgba(8, 14, 24, 0.94);
+  --popover-foreground: #eef4ff;
+  --primary: #5eead4;
+  --primary-foreground: #04141e;
+  --secondary: rgba(22, 34, 52, 0.9);
+  --secondary-foreground: #d9e8ff;
+  --muted: rgba(18, 28, 43, 0.88);
+  --muted-foreground: #8ca0bc;
+  --accent: rgba(77, 163, 255, 0.18);
+  --accent-foreground: #eef4ff;
+  --destructive: #ef4444;
+  --destructive-foreground: #fff1f2;
+  --border: rgba(142, 175, 227, 0.16);
+  --input: rgba(142, 175, 227, 0.16);
+  --ring: rgba(94, 234, 212, 0.52);
 }
 
 @theme {

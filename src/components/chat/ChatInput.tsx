@@ -338,7 +338,7 @@ export function ChatInput({
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             rows={1}
-            className="flex-1 resize-none bg-transparent text-sm md:text-base text-foreground outline-none placeholder:text-muted-foreground max-h-48 leading-relaxed font-sans py-1"
+            className="flex-1 resize-none bg-transparent text-sm md:text-base text-foreground outline-none placeholder:text-muted-foreground max-h-48 leading-relaxed font-sans py-3"
             aria-label="Chat message input"
           />
 

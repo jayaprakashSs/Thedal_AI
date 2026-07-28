@@ -158,39 +158,39 @@ function MarkdownContent({ content }: { content: string }) {
           table({ children }) {
             return (
               <div className="my-4 w-full overflow-x-auto rounded-2xl border border-border/80 bg-card/50 shadow-sm p-1">
-                <table className="w-full border-collapse text-xs md:text-sm text-left">{children}</table>
+                <table className="w-full border-collapse text-sm md:text-base text-left">{children}</table>
               </div>
             );
           },
           th({ children }) {
             return (
-              <th className="border-b border-border bg-muted/40 px-4 py-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <th className="border-b border-border bg-muted/40 px-4 py-3.5 text-xs md:text-sm font-bold uppercase tracking-wider text-muted-foreground">
                 {children}
               </th>
             );
           },
           td({ children }) {
             return (
-              <td className="border-b border-border/40 px-4 py-3 text-foreground font-normal">
+              <td className="border-b border-border/40 px-4 py-3.5 text-foreground text-sm md:text-base font-normal">
                 {children}
               </td>
             );
           },
           p({ children }) {
-            return <p className="mb-3.5 last:mb-0 leading-relaxed text-foreground/90">{children}</p>;
+            return <p className="mb-4 last:mb-0 leading-relaxed text-sm md:text-base text-foreground/90">{children}</p>;
           },
           ul({ children }) {
-            return <ul className="mb-4 ml-5 list-disc space-y-1.5 text-foreground/90">{children}</ul>;
+            return <ul className="mb-4 ml-6 list-disc space-y-2 text-sm md:text-base text-foreground/90">{children}</ul>;
           },
           ol({ children }) {
-            return <ol className="mb-4 ml-5 list-decimal space-y-1.5 text-foreground/90">{children}</ol>;
+            return <ol className="mb-4 ml-6 list-decimal space-y-2 text-sm md:text-base text-foreground/90">{children}</ol>;
           },
           li({ children }) {
             return <li className="leading-relaxed">{children}</li>;
           },
-          h1({ children }) { return <h1 className="mt-5 mb-3 text-xl md:text-2xl font-bold tracking-tight text-foreground">{children}</h1>; },
-          h2({ children }) { return <h2 className="mt-4 mb-2.5 text-lg md:text-xl font-bold tracking-tight text-foreground">{children}</h2>; },
-          h3({ children }) { return <h3 className="mt-3 mb-2 text-base md:text-lg font-semibold tracking-tight text-foreground">{children}</h3>; },
+          h1({ children }) { return <h1 className="mt-6 mb-4 text-2xl md:text-3xl font-bold tracking-tight text-foreground">{children}</h1>; },
+          h2({ children }) { return <h2 className="mt-5 mb-3 text-xl md:text-2xl font-bold tracking-tight text-foreground">{children}</h2>; },
+          h3({ children }) { return <h3 className="mt-4 mb-2.5 text-lg md:text-xl font-semibold tracking-tight text-foreground">{children}</h3>; },
           blockquote({ children }) {
             return (
               <blockquote className="my-4 border-l-4 border-foreground/30 bg-muted/30 py-2.5 px-4 rounded-r-xl text-muted-foreground italic">
