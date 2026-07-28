@@ -1,5 +1,3 @@
-version: '3.8'
-
 networks:
   thedal_network:
     driver: bridge
@@ -11,8 +9,9 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: thedal_backend
-    restart: unless-stopped
-    env_file: .env
+    restart: always
+    env_file:
+      - .env
     environment:
       - APP_ENV=development
       - ALLOWED_ORIGINS=http://localhost:3000
@@ -20,14 +19,15 @@ services:
       - '8000:8000'
     volumes:
       - ./backend:/app
-      - ./prisma:/app/../prisma  # share the SQLite db
+      - ./prisma:/prisma
     networks:
       - thedal_network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
-      interval: 30s
+      interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 5
+      start_period: 5s
 
   # ── Next.js frontend ───────────────────────────────────────────────────────
   frontend:
@@ -36,8 +36,9 @@ services:
       dockerfile: Dockerfile
       target: builder  # use builder stage for dev (with hot-reload via `npm run dev`)
     container_name: thedal_frontend
-    restart: unless-stopped
-    env_file: .env
+    restart: always
+    env_file:
+      - .env
     environment:
       - NODE_ENV=development
       - BACKEND_URL=http://backend:8000
@@ -51,7 +52,8 @@ services:
     networks:
       - thedal_network
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     command: npm run dev
 
 volumes:

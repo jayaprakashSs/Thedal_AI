@@ -363,13 +363,37 @@ Open your browser at **`http://localhost:3000`**.
 
 ---
 
-## 🐳 Docker Deployment
+## 🐳 Docker & Docker Compose Deployment
 
-To launch the complete application environment using Docker Compose:
+The project includes pre-configured Dockerfiles and Docker Compose files for both development and production environments. Both services (`backend` and `frontend`) are configured with `restart: always` to ensure auto-restart on system reboots or unhandled container failures.
+
+### Development Mode (with hot-reloading)
 
 ```bash
-# Build and run containers in detached mode
+# Build and run containers for development (Frontend on http://localhost:3000, Backend on http://localhost:8000)
+docker compose up --build
+
+# Or run in detached mode
 docker compose up -d --build
+
+# View container logs
+docker compose logs -f
+
+# Stop environment
+docker compose down
+```
+
+### Production Mode (Optimized Standalone Build)
+
+```bash
+# Build and start optimized production containers
+docker compose -f docker-compose.prod.yml up --build -d
+
+# Check running containers
+docker compose -f docker-compose.prod.yml ps
+
+# Stop production containers
+docker compose -f docker-compose.prod.yml down
 ```
 
 ---

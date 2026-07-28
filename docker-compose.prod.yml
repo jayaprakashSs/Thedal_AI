@@ -1,0 +1,51 @@
+networks:
+  thedal_network:
+    driver: bridge
+
+services:
+  # ── FastAPI backend (Production) ──────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: thedal_backend_prod
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - APP_ENV=production
+      - ALLOWED_ORIGINS=http://localhost:3000
+    ports:
+      - '8000:8000'
+    volumes:
+      - ./prisma:/prisma
+    networks:
+      - thedal_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # ── Next.js frontend (Production Standalone) ────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Target is runner stage (standalone optimized image)
+    container_name: thedal_frontend_prod
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - BACKEND_URL=http://backend:8000
+      - NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+    ports:
+      - '3000:3000'
+    networks:
+      - thedal_network
+    depends_on:
+      backend:
+        condition: service_healthy
