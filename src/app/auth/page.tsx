@@ -96,9 +96,9 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground transition-colors duration-300 overflow-hidden">
+    <div className="min-h-dvh w-full flex items-center justify-center bg-background text-foreground transition-colors duration-300 overflow-y-auto">
       {/* Split Pane Container */}
-      <div className="w-full grid grid-cols-1 lg:grid-cols-5">
+      <div className="w-full min-h-dvh grid grid-cols-1 lg:grid-cols-5">
         
         {/* Left Pane: Custom AI Brand Banner Slider (hidden on mobile, visible on desktop) */}
         <div className="hidden lg:flex lg:col-span-3 relative flex-col justify-between p-12 overflow-hidden border-r border-border/40 select-none">

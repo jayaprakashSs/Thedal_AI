@@ -25,6 +25,7 @@ import { ModelSelector } from '@/components/chat/ModelSelector';
 import { useTheme } from '@/components/ThemeProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 import { CodeEditor } from '@/components/CodeEditor';
+import { LocalFolderProvider } from '@/components/workspace/LocalFolderContext';
 import { apiFetch } from '@/lib/api';
 import type { AssistantMode } from '@/types/ai';
 import type { SettingsState } from '@/types/settings';
@@ -298,18 +299,19 @@ export default function WorkspacePage() {
   );
 
   return (
+    <LocalFolderProvider>
     <div className="h-dvh min-h-screen flex flex-col bg-background text-foreground overflow-hidden">
       {/* ── Header Navbar ────────────────────────────────────────────────── */}
-      <nav className="z-40 border-b border-border/80 bg-background/90 px-3 py-2.5 backdrop-blur-2xl select-none sm:px-5">
-        <div className="mx-auto flex max-w-[2200px] w-full items-center justify-between gap-3">
+      <nav className="z-50 border-b border-border/80 bg-background/90 px-3 py-2.5 backdrop-blur-2xl select-none sm:px-5">
+        <div className="flex w-full items-center justify-between gap-3">
           {/* Logo */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-foreground text-background text-base font-black shadow-md">
+          <div className="flex items-center gap-3.5 shrink-0">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-foreground text-background text-xl font-black shadow-md">
               Ω
             </div>
             <div>
-              <p className="text-sm font-bold tracking-tight">Thedal AI</p>
-              <p className="text-[10px] text-muted-foreground font-medium">AI Code Studio</p>
+              <p className="text-base md:text-lg font-bold tracking-tight leading-tight">Thedal AI</p>
+              <p className="text-xs text-muted-foreground font-medium">AI Code Studio</p>
             </div>
           </div>
 
@@ -357,7 +359,7 @@ export default function WorkspacePage() {
       </div>
 
       {/* ── Main Workspace Container ─────────────────────────────────────── */}
-      <main className="relative flex min-h-0 flex-1 gap-3 lg:gap-4 overflow-hidden p-2 sm:p-3 md:p-4 max-w-[2200px] w-full mx-auto">
+      <main className="relative flex min-h-0 flex-1 gap-3 lg:gap-4 overflow-hidden p-2 sm:p-3 md:p-3 w-full max-w-none">
         {/* Subtle Ambient Background Gradient */}
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(244,114,182,0.05),transparent_40%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.07),transparent_45%)]" />
 
@@ -423,5 +425,6 @@ export default function WorkspacePage() {
         </div>
       )}
     </div>
+    </LocalFolderProvider>
   );
 }

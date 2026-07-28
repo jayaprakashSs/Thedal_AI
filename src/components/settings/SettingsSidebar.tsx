@@ -10,19 +10,19 @@ interface SettingsSidebarProps {
 
 export function SettingsSidebar({ sections, activeSection, onSelect }: SettingsSidebarProps) {
   return (
-    <aside className="rounded-[28px] border border-border/80 bg-card/80 p-4 shadow-lg shadow-black/5">
-      <p className="px-3 pb-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+    <aside className="rounded-[24px] border border-border/80 bg-card/80 p-3 shadow-lg shadow-black/5">
+      <p className="hidden xl:block px-3 pb-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
         Settings
       </p>
-      <div className="space-y-1">
+      <div className="flex xl:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1 xl:pb-0">
         {sections.map((section) => (
           <button
             key={section.id}
             onClick={() => onSelect(section.id)}
-            className={`w-full rounded-2xl px-3 py-3 text-left text-sm transition ${
+            className={`whitespace-nowrap rounded-xl px-4 py-2.5 text-xs xl:text-sm font-semibold transition cursor-pointer ${
               activeSection === section.id
-                ? 'bg-foreground/8 text-foreground border border-foreground/10'
-                : 'text-muted-foreground border border-transparent hover:bg-background/70 hover:text-foreground'
+                ? 'bg-primary text-primary-foreground border border-primary/20 shadow-xs'
+                : 'text-muted-foreground border border-transparent hover:bg-muted/70 hover:text-foreground'
             }`}
           >
             {section.label}

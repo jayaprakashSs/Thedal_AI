@@ -5,8 +5,11 @@ import {
   ChevronRight,
   ChevronDown,
   Check,
+  FolderOpen,
+  X,
 } from 'lucide-react';
 import { Spinner } from '@/components/ui/Spinner';
+import { useLocalFolder } from '@/components/workspace/LocalFolderContext';
 import type { ProjectFileNode } from '@/types/project';
 
 interface FileExplorerProps {
@@ -97,7 +100,7 @@ async function collectDirectoryFiles(
     }
 
     importedEntries.push({
-      path: `local/${nextPath}`,
+      path: nextPath,
       handle: handle as FileSystemFileHandleLike,
     });
   }
@@ -105,10 +108,10 @@ async function collectDirectoryFiles(
   return importedEntries;
 }
 
-function buildImportedTree(paths: string[]) {
+function buildImportedTree(paths: string[], folderName: string) {
   const root: ProjectFileNode = {
-    name: 'Imported Folder',
-    path: '__imported__',
+    name: folderName,
+    path: '',
     type: 'directory',
     children: [],
   };
@@ -151,74 +154,66 @@ export function FileExplorer({
   attachedFiles,
   onSelectFilePreview,
 }: FileExplorerProps) {
-  const [rootNode, setRootNode] = useState<ProjectFileNode | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [workspacePath, setWorkspacePath] = useState<string | null>(null);
-  const [expandedDirs, setExpandedDirs] = useState<Record<string, boolean>>({
-    '': true, // root expanded
-    __imported__: true,
-  });
-
-  // Browser local-folder states
+  const { directoryHandle, folderName, refreshKey, setDirectoryHandle: setContextDirectoryHandle } = useLocalFolder();
+  const [openedFolderName, setOpenedFolderName] = useState<string | null>(null);
   const [importedNode, setImportedNode] = useState<ProjectFileNode | null>(null);
   const [importedFileHandles, setImportedFileHandles] = useState<ImportedFileHandleMap>({});
   const [importedFileContents, setImportedFileContents] = useState<ImportedFileContentMap>({});
   const [importingFolder, setImportingFolder] = useState(false);
-  const [showImportedOnly, setShowImportedOnly] = useState(false);
-
-  const fetchWorkspacePath = useCallback(async () => {
-    try {
-      const res = await fetch('/api/project/workspace-path');
-      if (res.ok) {
-        const data = await res.json();
-        setWorkspacePath(data.workspace);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
-  const loadStructure = useCallback(async () => {
-    try {
-      await fetchWorkspacePath();
-      const res = await fetch('/api/project/files');
-      if (res.ok) {
-        setRootNode(await res.json());
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchWorkspacePath]);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      void loadStructure();
-    }, 0);
-    return () => clearTimeout(timeout);
-  }, [loadStructure]);
+  const [expandedDirs, setExpandedDirs] = useState<Record<string, boolean>>({});
 
   const toggleDir = (path: string) => {
     setExpandedDirs((prev) => ({ ...prev, [path]: !prev[path] }));
   };
 
-  const getImportedFileContent = useCallback(async (path: string) => {
-    const cachedContent = importedFileContents[path];
-    if (cachedContent !== undefined) {
-      return cachedContent;
+  const refreshFolderEntries = useCallback(async () => {
+    if (!directoryHandle) return;
+    try {
+      const importedEntries = await collectDirectoryFiles(directoryHandle as never);
+      const nextImportedFileHandles = Object.fromEntries(
+        importedEntries.map((entry) => [entry.path, entry.handle])
+      );
+      setImportedFileHandles(nextImportedFileHandles);
+      setOpenedFolderName(folderName || directoryHandle.name);
+      if (importedEntries.length > 0) {
+        const tree = buildImportedTree(
+          importedEntries.map((entry) => entry.path),
+          folderName || directoryHandle.name
+        );
+        setImportedNode(tree);
+      } else {
+        setImportedNode(null);
+      }
+    } catch (e) {
+      console.error(e);
     }
+  }, [directoryHandle, folderName]);
 
-    const handle = importedFileHandles[path];
-    if (!handle) {
-      return null;
+  useEffect(() => {
+    if (directoryHandle) {
+      void refreshFolderEntries();
     }
+  }, [directoryHandle, refreshKey, refreshFolderEntries]);
 
-    const file = await handle.getFile();
-    const content = await readLocalFile(file);
-    setImportedFileContents((prev) => ({ ...prev, [path]: content }));
-    return content;
-  }, [importedFileContents, importedFileHandles]);
+  const getImportedFileContent = useCallback(
+    async (path: string) => {
+      const cachedContent = importedFileContents[path];
+      if (cachedContent !== undefined) {
+        return cachedContent;
+      }
+
+      const handle = importedFileHandles[path];
+      if (!handle) {
+        return null;
+      }
+
+      const file = await handle.getFile();
+      const content = await readLocalFile(file);
+      setImportedFileContents((prev) => ({ ...prev, [path]: content }));
+      return content;
+    },
+    [importedFileContents, importedFileHandles]
+  );
 
   const handleFileAttach = async (path: string) => {
     if (importedFileHandles[path]) {
@@ -226,17 +221,6 @@ export function FileExplorer({
       if (content !== null) {
         onAttachFile(path, content);
       }
-      return;
-    }
-
-    try {
-      const res = await fetch(`/api/project/files/content?path=${encodeURIComponent(path)}`);
-      if (res.ok) {
-        const data = await res.json();
-        onAttachFile(path, data.content);
-      }
-    } catch (e) {
-      console.error(e);
     }
   };
 
@@ -246,23 +230,11 @@ export function FileExplorer({
       if (content !== null) {
         onSelectFilePreview(path, content);
       }
-      return;
-    }
-
-    try {
-      const res = await fetch(`/api/project/files/content?path=${encodeURIComponent(path)}`);
-      if (res.ok) {
-        const data = await res.json();
-        onSelectFilePreview(path, data.content);
-      }
-    } catch (e) {
-      console.error(e);
     }
   };
 
   const handleImportFolder = async () => {
     setImportingFolder(true);
-    setLoading(true);
 
     try {
       if (typeof window === 'undefined' || !('showDirectoryPicker' in window)) {
@@ -270,22 +242,33 @@ export function FileExplorer({
         return;
       }
 
-      const directoryHandle = await (
+      const dirHandle = await (
         window as Window & {
           showDirectoryPicker: () => Promise<FileSystemDirectoryHandleLike>;
         }
       ).showDirectoryPicker();
-      const importedEntries = await collectDirectoryFiles(directoryHandle);
+
+      const name = dirHandle.name;
+      const importedEntries = await collectDirectoryFiles(dirHandle);
 
       const nextImportedFileHandles = Object.fromEntries(
-        importedEntries.map((entry) => [entry.path, entry.handle]),
+        importedEntries.map((entry) => [entry.path, entry.handle])
       );
 
       setImportedFileHandles(nextImportedFileHandles);
       setImportedFileContents({});
-      setImportedNode(importedEntries.length > 0 ? buildImportedTree(importedEntries.map((entry) => entry.path)) : null);
-      setExpandedDirs((prev) => ({ ...prev, __imported__: true }));
-      setShowImportedOnly(importedEntries.length > 0);
+      setOpenedFolderName(name);
+      setContextDirectoryHandle(dirHandle as never, name);
+
+      if (importedEntries.length > 0) {
+        const tree = buildImportedTree(
+          importedEntries.map((entry) => entry.path),
+          name
+        );
+        setImportedNode(tree);
+      } else {
+        setImportedNode(null);
+      }
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
         return;
@@ -293,11 +276,17 @@ export function FileExplorer({
       console.error(error);
     } finally {
       setImportingFolder(false);
-      setLoading(false);
     }
   };
 
-
+  const handleClearFolder = () => {
+    setOpenedFolderName(null);
+    setImportedNode(null);
+    setImportedFileHandles({});
+    setImportedFileContents({});
+    setExpandedDirs({});
+    setContextDirectoryHandle(null, null);
+  };
 
   const renderNode = (node: ProjectFileNode) => {
     const isDir = node.type === 'directory';
@@ -373,55 +362,52 @@ export function FileExplorer({
         <div className="text-[11px] font-semibold text-muted-foreground mb-1 select-none">
           Active Workspace Root:
         </div>
-        <div className="text-[11px] font-mono break-all bg-foreground/[0.03] px-2 py-1.5 rounded-lg border border-border/40 text-foreground mb-3 min-h-[30px] flex items-center">
-          {showImportedOnly ? 'Opened Local Folder' : (workspacePath === null ? 'Loading...' : (workspacePath || 'Default local project folder'))}
+        <div className="text-[11px] font-mono break-all bg-foreground/[0.03] px-2 py-1.5 rounded-lg border border-border/40 text-foreground mb-3 min-h-[30px] flex items-center justify-between">
+          <span className="truncate">{openedFolderName || 'No local folder opened'}</span>
+          {openedFolderName && (
+            <button
+              onClick={handleClearFolder}
+              className="ml-1 p-0.5 hover:bg-foreground/10 rounded text-muted-foreground hover:text-foreground transition cursor-pointer"
+              title="Close folder"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
         <button
           onClick={() => void handleImportFolder()}
-          disabled={loading || importingFolder}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background/80 px-3 py-2 text-xs font-semibold text-foreground transition hover:border-foreground/20 hover:bg-foreground/[0.03]"
+          disabled={importingFolder}
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background/80 px-3 py-2 text-xs font-semibold text-foreground transition hover:border-foreground/20 hover:bg-foreground/[0.03] cursor-pointer"
         >
           {importingFolder ? <Spinner size="sm" /> : <span className="material-symbol text-[18px] text-amber-300">folder_open</span>}
-          <span>Open Local Folder</span>
+          <span>{openedFolderName ? 'Change Local Folder' : 'Open Local Folder'}</span>
         </button>
         <p className="mt-2 text-[11px] text-muted-foreground">
           Shows all folders and files inside the selected local folder.
         </p>
-
-        {showImportedOnly && (
-          <button
-            onClick={() => {
-              setShowImportedOnly(false);
-              setImportedNode(null);
-              setImportedFileHandles({});
-              setImportedFileContents({});
-            }}
-            className="mt-2 w-full rounded-lg border border-border bg-background/80 px-3 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:text-foreground hover:border-foreground/20 hover:bg-foreground/[0.03]"
-          >
-            Back to project files
-          </button>
-        )}
       </div>
 
-      {(loading || importingFolder) && !rootNode && !importedNode ? (
+      {importingFolder ? (
         <div className="flex items-center justify-center py-12">
           <Spinner size="sm" />
         </div>
+      ) : importedNode && importedNode.children && importedNode.children.length > 0 ? (
+        <div className="space-y-0.5">
+          {importedNode.children.map(renderNode)}
+        </div>
+      ) : openedFolderName ? (
+        <p className="text-xs text-muted-foreground text-center py-6">
+          No files found in the opened folder.
+        </p>
       ) : (
-        <>
-          {showImportedOnly && importedNode && (
-            <div className="space-y-1">
-              {renderNode(importedNode)}
-            </div>
-          )}
-          {!showImportedOnly && rootNode?.children?.map(renderNode)}
-          {((showImportedOnly && !importedNode) || (!showImportedOnly && (!rootNode || !rootNode.children || rootNode.children.length === 0))) && (
-            <p className="text-xs text-muted-foreground text-center py-6">
-              No supported files found in the active workspace.
-            </p>
-          )}
-        </>
+        <div className="flex flex-col items-center justify-center py-10 text-center px-2">
+          <FolderOpen className="h-10 w-10 text-muted-foreground/30 mb-2" />
+          <p className="text-xs font-medium text-muted-foreground">No local folder opened</p>
+          <p className="text-[11px] text-muted-foreground/60 mt-1">
+            Click "Open Local Folder" above to select and view your project files.
+          </p>
+        </div>
       )}
     </div>
   );

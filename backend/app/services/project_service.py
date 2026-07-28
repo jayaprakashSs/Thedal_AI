@@ -108,6 +108,19 @@ def read_project_file(rel_path: str) -> str:
         return f.read()
 
 
+def _clean_target_comment(content: str) -> str:
+    lines = content.splitlines(keepends=True)
+    if lines:
+        first_line = lines[0].strip().lower()
+        if any(first_line.startswith(prefix) for prefix in [
+            "// target:", "// filepath:", "// file:", "// path:", "// filename:",
+            "# target:", "# filepath:", "# file:", "# path:", "# filename:",
+            "<!-- target:", "<!-- filepath:", "/* target:"
+        ]):
+            lines = lines[1:]
+    return "".join(lines)
+
+
 def write_project_file(rel_path: str, content: str) -> None:
     """Write file content safely within the workspace directory limit."""
     abs_path = os.path.abspath(os.path.join(ROOT_DIR, rel_path))
@@ -120,9 +133,11 @@ def write_project_file(rel_path: str, content: str) -> None:
     if ext not in SUPPORTED_EXTENSIONS and name not in SUPPORTED_EXTENSIONS:
         raise ValueError(f"File type not supported for writing: {name}")
 
+    cleaned_content = _clean_target_comment(content)
     os.makedirs(os.path.dirname(abs_path), exist_ok=True)
     with open(abs_path, "w", encoding="utf-8") as f:
-        f.write(content)
+        f.write(cleaned_content)
+
 
 
 def analyze_repository_health() -> Tuple[List[dict], dict]:

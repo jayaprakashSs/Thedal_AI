@@ -112,7 +112,7 @@ export default function AIChatPanel({
   const [streaming, setStreaming] = useState(false);
   const [streamingContent, setStreamingContent] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [sidebarWidth, setSidebarWidth] = useState(250);
+  const [sidebarWidth, setSidebarWidth] = useState(320);
   const [sidebarResizing, setSidebarResizing] = useState(false);
 
   const abortRef = useRef<(() => void) | null>(null);
@@ -235,7 +235,7 @@ export default function AIChatPanel({
   }, []);
 
   const clampSidebarWidth = useCallback((width: number) => {
-    return Math.min(400, Math.max(220, width));
+    return Math.min(480, Math.max(280, width));
   }, []);
 
   const handleSidebarResizeStart = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
