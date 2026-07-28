@@ -10,7 +10,7 @@ import { DiffPreviewPanel } from '@/components/workspace/DiffPreviewPanel';
 import type { ChatMessage } from '@/types/ai';
 
 // ---------------------------------------------------------------------------
-// Markdown-rendered message content
+// Markdown-rendered message content with responsive formatting
 // ---------------------------------------------------------------------------
 
 function CodeBlockWithSave({ code, lang }: { code: string; lang: string }) {
@@ -78,17 +78,17 @@ function CodeBlockWithSave({ code, lang }: { code: string; lang: string }) {
   };
 
   return (
-    <div className="relative group/code">
+    <div className="relative group/code my-4 w-full overflow-hidden">
       <CodeEditor lang={lang} title={`${lang.toUpperCase()} Block`} writing={false}>
         {code}
       </CodeEditor>
-      <div className="absolute right-4 top-1.5 flex items-center gap-2 opacity-0 group-hover/code:opacity-100 transition-opacity">
+      <div className="absolute right-4 top-2 flex items-center gap-2 opacity-0 group-hover/code:opacity-100 transition-opacity">
         {targetPath && (
           <button
             type="button"
             onClick={handleOpenDiff}
             disabled={loadingDiff}
-            className="h-7 flex items-center gap-1.5 px-2.5 rounded-lg border border-border bg-card/90 text-[10px] font-bold text-muted-foreground hover:text-foreground transition-all disabled:opacity-50 cursor-pointer active:scale-95 select-none"
+            className="h-7 flex items-center gap-1.5 px-3 rounded-lg border border-border bg-card/95 text-[11px] font-bold text-muted-foreground hover:text-foreground shadow-sm transition-all disabled:opacity-50 cursor-pointer active:scale-95 select-none"
             title={`Compare changes with ${targetPath}`}
           >
             <GitCompare className="h-3.5 w-3.5 text-amber-500" />
@@ -99,16 +99,16 @@ function CodeBlockWithSave({ code, lang }: { code: string; lang: string }) {
           type="button"
           onClick={handleSave}
           disabled={saved || saving}
-          className="h-7 flex items-center gap-1.5 px-2.5 rounded-lg border border-border bg-card/90 text-[10px] font-bold text-muted-foreground hover:text-foreground transition-all disabled:opacity-50 cursor-pointer active:scale-95 select-none"
+          className="h-7 flex items-center gap-1.5 px-3 rounded-lg border border-border bg-card/95 text-[11px] font-bold text-muted-foreground hover:text-foreground shadow-sm transition-all disabled:opacity-50 cursor-pointer active:scale-95 select-none"
         >
           {saved ? (
             <>
-              <Check className="h-3 w-3 text-emerald-500" />
+              <Check className="h-3.5 w-3.5 text-emerald-500" />
               Saved
             </>
           ) : (
             <>
-              <Save className="h-3 w-3" />
+              <Save className="h-3.5 w-3.5" />
               Save Snippet
             </>
           )}
@@ -122,9 +122,7 @@ function CodeBlockWithSave({ code, lang }: { code: string; lang: string }) {
           path={targetPath}
           originalContent={originalContent}
           modifiedContent={code}
-          onConfirmApply={() => {
-            // refresh or handle post-apply triggers
-          }}
+          onConfirmApply={() => {}}
         />
       )}
     </div>
@@ -133,100 +131,93 @@ function CodeBlockWithSave({ code, lang }: { code: string; lang: string }) {
 
 function MarkdownContent({ content }: { content: string }) {
   return (
-    <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
-      components={{
-        // Code blocks → CodeEditor (syntax-highlighted)
-        code({ className, children, ...props }) {
-          const isInline = !className;
-          const match = /language-(\w+)/.exec(className || '');
-          const lang = match?.[1] ?? 'text';
-          const code = String(children).replace(/\n$/, '');
+    <div className="w-full min-w-0 overflow-hidden prose dark:prose-invert max-w-none text-sm md:text-base leading-relaxed">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          code({ className, children, ...props }) {
+            const isInline = !className;
+            const match = /language-(\w+)/.exec(className || '');
+            const lang = match?.[1] ?? 'text';
+            const code = String(children).replace(/\n$/, '');
 
-          if (isInline) {
+            if (isInline) {
+              return (
+                <code
+                  className="rounded-md bg-muted/80 px-2 py-0.5 font-mono text-xs font-semibold text-foreground border border-border/40"
+                  {...props}
+                >
+                  {children}
+                </code>
+              );
+            }
+
+            return <CodeBlockWithSave code={code} lang={lang} />;
+          },
+
+          table({ children }) {
             return (
-              <code
-                className="rounded bg-muted/60 px-1.5 py-0.5 font-mono text-[11px] text-foreground"
-                {...props}
+              <div className="my-4 w-full overflow-x-auto rounded-2xl border border-border/80 bg-card/50 shadow-sm p-1">
+                <table className="w-full border-collapse text-xs md:text-sm text-left">{children}</table>
+              </div>
+            );
+          },
+          th({ children }) {
+            return (
+              <th className="border-b border-border bg-muted/40 px-4 py-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                {children}
+              </th>
+            );
+          },
+          td({ children }) {
+            return (
+              <td className="border-b border-border/40 px-4 py-3 text-foreground font-normal">
+                {children}
+              </td>
+            );
+          },
+          p({ children }) {
+            return <p className="mb-3.5 last:mb-0 leading-relaxed text-foreground/90">{children}</p>;
+          },
+          ul({ children }) {
+            return <ul className="mb-4 ml-5 list-disc space-y-1.5 text-foreground/90">{children}</ul>;
+          },
+          ol({ children }) {
+            return <ol className="mb-4 ml-5 list-decimal space-y-1.5 text-foreground/90">{children}</ol>;
+          },
+          li({ children }) {
+            return <li className="leading-relaxed">{children}</li>;
+          },
+          h1({ children }) { return <h1 className="mt-5 mb-3 text-xl md:text-2xl font-bold tracking-tight text-foreground">{children}</h1>; },
+          h2({ children }) { return <h2 className="mt-4 mb-2.5 text-lg md:text-xl font-bold tracking-tight text-foreground">{children}</h2>; },
+          h3({ children }) { return <h3 className="mt-3 mb-2 text-base md:text-lg font-semibold tracking-tight text-foreground">{children}</h3>; },
+          blockquote({ children }) {
+            return (
+              <blockquote className="my-4 border-l-4 border-foreground/30 bg-muted/30 py-2.5 px-4 rounded-r-xl text-muted-foreground italic">
+                {children}
+              </blockquote>
+            );
+          },
+          strong({ children }) { return <strong className="font-bold text-foreground">{children}</strong>; },
+          em({ children }) { return <em className="italic">{children}</em>; },
+          a({ href, children }) {
+            return (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-500 font-medium underline underline-offset-4 hover:text-blue-400 transition-colors"
               >
                 {children}
-              </code>
+              </a>
             );
-          }
-
-          return <CodeBlockWithSave code={code} lang={lang} />;
-        },
-
-        // Tables
-        table({ children }) {
-          return (
-            <div className="my-3 overflow-x-auto rounded-xl border border-border">
-              <table className="w-full text-sm">{children}</table>
-            </div>
-          );
-        },
-        th({ children }) {
-          return (
-            <th className="border-b border-border bg-muted/30 px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {children}
-            </th>
-          );
-        },
-        td({ children }) {
-          return (
-            <td className="border-b border-border/50 px-4 py-2 text-foreground">
-              {children}
-            </td>
-          );
-        },
-        // Paragraphs
-        p({ children }) {
-          return <p className="mb-3 last:mb-0 leading-7">{children}</p>;
-        },
-        // Lists
-        ul({ children }) {
-          return <ul className="mb-3 ml-4 list-disc space-y-1">{children}</ul>;
-        },
-        ol({ children }) {
-          return <ol className="mb-3 ml-4 list-decimal space-y-1">{children}</ol>;
-        },
-        li({ children }) {
-          return <li className="text-sm leading-6">{children}</li>;
-        },
-        // Headings
-        h1({ children }) { return <h1 className="mb-3 text-lg font-semibold">{children}</h1>; },
-        h2({ children }) { return <h2 className="mb-2 text-base font-semibold">{children}</h2>; },
-        h3({ children }) { return <h3 className="mb-2 text-sm font-semibold">{children}</h3>; },
-        // Blockquote
-        blockquote({ children }) {
-          return (
-            <blockquote className="my-3 border-l-2 border-foreground/20 pl-4 text-muted-foreground italic">
-              {children}
-            </blockquote>
-          );
-        },
-        // Strong / em
-        strong({ children }) { return <strong className="font-semibold">{children}</strong>; },
-        em({ children }) { return <em className="italic">{children}</em>; },
-        // Links — open in new tab, safe
-        a({ href, children }) {
-          return (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-400 underline hover:text-blue-300 transition-colors"
-            >
-              {children}
-            </a>
-          );
-        },
-        // Horizontal rule
-        hr() { return <hr className="my-4 border-border" />; },
-      }}
-    >
-      {content}
-    </ReactMarkdown>
+          },
+          hr() { return <hr className="my-6 border-border/80" />; },
+        }}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
   );
 }
 
@@ -249,37 +240,37 @@ function CopyResponseButton({ content }: { content: string }) {
     <button
       type="button"
       onClick={() => void handleCopy()}
-      className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/70 px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:text-foreground hover:bg-muted cursor-pointer"
+      className="mt-4 inline-flex items-center gap-2 rounded-xl border border-border bg-background/80 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition hover:text-foreground hover:bg-muted cursor-pointer shadow-sm active:scale-95 select-none"
       title="Copy AI response"
     >
-      {copied ? <ClipboardCheck className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-      {copied ? 'Copied' : 'Copy response'}
+      {copied ? <ClipboardCheck className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+      <span>{copied ? 'Copied to clipboard' : 'Copy response'}</span>
     </button>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Streaming skeleton
+// Streaming indicator bubble
 // ---------------------------------------------------------------------------
 
 function StreamingBubble({ content }: { content: string }) {
   return (
     <div className="flex w-full justify-start">
-      <div className="flex gap-4 max-w-[85%] rounded-3xl border border-border bg-card/90 p-5">
-        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-foreground text-background">
-          <span className="text-base font-bold">Ω</span>
+      <div className="flex gap-4 w-full max-w-full lg:max-w-[96%] xl:max-w-[92%] 2xl:max-w-[90%] rounded-3xl border border-border bg-card/95 shadow-sm p-4 sm:p-5 md:p-6 lg:p-7">
+        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-foreground text-background shadow-md">
+          <span className="text-lg font-extrabold">Ω</span>
         </div>
-        <div className="min-w-0 flex-1 text-sm leading-7 text-foreground">
+        <div className="min-w-0 flex-1 text-sm md:text-base leading-relaxed text-foreground">
           {content ? (
             <MarkdownContent content={content} />
           ) : (
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <span>Thedal AI is thinking</span>
-              <span className="flex gap-1">
+            <div className="flex items-center gap-3 text-muted-foreground font-medium py-1">
+              <span>Thedal AI is processing</span>
+              <span className="flex gap-1.5">
                 {[0, 1, 2].map((i) => (
                   <span
                     key={i}
-                    className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-bounce"
+                    className="h-2 w-2 rounded-full bg-foreground/60 animate-bounce"
                     style={{ animationDelay: `${i * 150}ms` }}
                   />
                 ))}
@@ -314,7 +305,7 @@ export function ChatMessageList({
   }, [messages, streaming, streamingContent]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 pb-4">
+    <div className="mx-auto w-full max-w-full lg:max-w-[96%] xl:max-w-[92%] 2xl:max-w-[1500px] space-y-6 pb-6">
       {messages.map((message, index) => (
         <div
           key={`${message.role}-${index}`}
@@ -323,33 +314,33 @@ export function ChatMessageList({
           }`}
         >
           <div
-            className={`flex gap-3.5 max-w-[82%] rounded-2xl border p-4 md:p-5 ${
+            className={`flex gap-3.5 sm:gap-4 md:gap-5 w-full ${
               message.role === 'assistant'
-                ? 'flex-row border-border bg-card/90 shadow-sm'
-                : 'flex-row-reverse border-foreground/10 bg-foreground/[0.05]'
+                ? 'max-w-full lg:max-w-[96%] xl:max-w-[92%] 2xl:max-w-[90%] flex-row border border-border bg-card/90 shadow-sm rounded-3xl p-4 sm:p-5 md:p-6 lg:p-7'
+                : 'max-w-[92%] sm:max-w-[85%] lg:max-w-[80%] flex-row-reverse border border-foreground/10 bg-foreground/[0.05] rounded-3xl p-4 sm:p-5'
             }`}
           >
             <div
-              className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${
+              className={`flex h-9 w-9 sm:h-10 sm:w-10 flex-shrink-0 items-center justify-center rounded-2xl shadow-sm ${
                 message.role === 'assistant'
-                  ? 'bg-foreground text-background'
+                  ? 'bg-foreground text-background font-bold text-base sm:text-lg'
                   : 'bg-background text-foreground'
               }`}
             >
               {message.role === 'assistant' ? (
-                <span className="text-base font-bold">Ω</span>
+                <span>Ω</span>
               ) : (
-                <User className="h-4 w-4" />
+                <User className="h-4 w-4 sm:h-5 sm:w-5" />
               )}
             </div>
-            <div className="min-w-0 flex-1 text-sm text-foreground">
+            <div className="min-w-0 flex-1 text-sm md:text-base text-foreground">
               {message.role === 'assistant' ? (
                 <>
                   <MarkdownContent content={message.content} />
                   <CopyResponseButton content={message.content} />
                 </>
               ) : (
-                <p className="whitespace-pre-wrap leading-7">{message.content}</p>
+                <p className="whitespace-pre-wrap leading-relaxed font-sans">{message.content}</p>
               )}
             </div>
           </div>

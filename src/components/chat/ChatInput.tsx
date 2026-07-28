@@ -306,65 +306,67 @@ export function ChatInput({
         <p className="mb-2 text-xs text-red-500" role="alert">{uploadError}</p>
       )}
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!disabled && !streaming) onSubmit();
-        }}
-        className="flex items-end gap-3 rounded-2xl border border-border bg-background/90 px-3 py-3 shadow-sm transition focus-within:border-foreground/25 focus-within:ring-4 focus-within:ring-foreground/[0.03]"
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          className="sr-only"
-          onChange={(event) => void handleFileUpload(event)}
-          aria-label="Upload a file for AI context"
-        />
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={disabled || streaming || uploading || !onAttachFile}
-          className="flex-shrink-0 rounded-xl p-2.5 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-          title="Upload a file for AI context"
-          aria-label="Upload a file for AI context"
+      <div className="mx-auto w-full max-w-full lg:max-w-[96%] xl:max-w-[92%] 2xl:max-w-[1500px]">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!disabled && !streaming) onSubmit();
+          }}
+          className="flex items-end gap-3 rounded-3xl border border-border/80 bg-background/95 p-3 sm:p-4 shadow-sm transition focus-within:border-foreground/30 focus-within:ring-4 focus-within:ring-foreground/[0.04]"
         >
-          {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
-        </button>
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={(e) => handleTextChange(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          rows={1}
-          className="flex-1 resize-none bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground max-h-40 leading-6 font-sans"
-          aria-label="Chat message input"
-        />
-
-        {streaming ? (
+          <input
+            ref={fileInputRef}
+            type="file"
+            className="sr-only"
+            onChange={(event) => void handleFileUpload(event)}
+            aria-label="Upload a file for AI context"
+          />
           <button
             type="button"
-            onClick={onAbort}
-            className="flex-shrink-0 rounded-2xl border border-border bg-muted p-3 text-foreground transition hover:bg-muted/80 cursor-pointer"
-            title="Stop generating"
-            aria-label="Stop generation"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={disabled || streaming || uploading || !onAttachFile}
+            className="flex-shrink-0 rounded-2xl p-3 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            title="Upload a file for AI context"
+            aria-label="Upload a file for AI context"
           >
-            <Square className="h-4 w-4" />
+            {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Paperclip className="h-5 w-5" />}
           </button>
-        ) : (
-          <button
-            type="submit"
-            disabled={!value.trim() || disabled}
-            className="flex-shrink-0 rounded-2xl bg-foreground p-3 text-background transition hover:opacity-90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground cursor-pointer"
-            aria-label="Send message"
-          >
-            <Send className="h-4 w-4" />
-          </button>
-        )}
-      </form>
-      <p className="mt-2 px-1 text-[11px] text-muted-foreground">
-        Attach a file with the paperclip, type <span className="font-mono text-foreground/80">@</span> to add a file, <span className="font-mono text-foreground/80">@codebase</span> for relevant indexed files, or <span className="font-mono text-foreground/80">@local</span> for the project folder.
-      </p>
+          <textarea
+            ref={textareaRef}
+            value={value}
+            onChange={(e) => handleTextChange(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={placeholder}
+            rows={1}
+            className="flex-1 resize-none bg-transparent text-sm md:text-base text-foreground outline-none placeholder:text-muted-foreground max-h-48 leading-relaxed font-sans py-1"
+            aria-label="Chat message input"
+          />
+
+          {streaming ? (
+            <button
+              type="button"
+              onClick={onAbort}
+              className="flex-shrink-0 rounded-2xl border border-border bg-muted p-3.5 text-foreground transition hover:bg-muted/80 cursor-pointer shadow-sm active:scale-95"
+              title="Stop generating"
+              aria-label="Stop generation"
+            >
+              <Square className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={!value.trim() || disabled}
+              className="flex-shrink-0 rounded-2xl bg-foreground p-3.5 text-background transition hover:opacity-90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground cursor-pointer shadow-md active:scale-95"
+              aria-label="Send message"
+            >
+              <Send className="h-4 w-4" />
+            </button>
+          )}
+        </form>
+        <p className="mt-2.5 px-2 text-[11px] sm:text-xs text-muted-foreground">
+          Attach a file with the paperclip, type <span className="font-mono text-foreground/90 font-semibold">@</span> to add a file, <span className="font-mono text-foreground/90 font-semibold">@codebase</span> for indexed project files, or <span className="font-mono text-foreground/90 font-semibold">@local</span> for workspace files.
+        </p>
+      </div>
     </div>
   );
 }

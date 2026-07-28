@@ -12,6 +12,8 @@ import {
   ChevronRight,
   Settings,
   Compass,
+  Sidebar,
+  X,
 } from 'lucide-react';
 import AIChatPanel from '@/components/AIChatPanel';
 import { FileExplorer } from '@/components/workspace/FileExplorer';
@@ -46,8 +48,9 @@ export default function WorkspacePage() {
   const [previewFile, setPreviewFile] = useState<string | null>(null);
   const [previewContent, setPreviewContent] = useState<string>('');
 
-  // Active right panel tool view
+  // Active right panel tool view & mobile drawer overlay
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('files');
 
   // Selected prompt preset loaded to fill text area
@@ -100,7 +103,6 @@ export default function WorkspacePage() {
   const handleSelectFilePreview = useCallback((path: string, content: string) => {
     setPreviewFile(path);
     setPreviewContent(content);
-    // Expand right panel automatically if closed
     setRightPanelOpen(true);
   }, []);
 
@@ -119,6 +121,7 @@ export default function WorkspacePage() {
     }
     setInputPrompt({ text: finalContent, autoSend: false });
     toastSuccess('Template prompt pre-filled.');
+    setMobileDrawerOpen(false);
   }, [previewFile, previewContent, toastSuccess]);
 
   const handleExplainError = useCallback((errorText: string) => {
@@ -128,6 +131,7 @@ export default function WorkspacePage() {
       mode: 'diagnostics',
     });
     toastSuccess('Traceback error sent to chat.');
+    setMobileDrawerOpen(false);
   }, [toastSuccess]);
 
   const handleTriggerQuickAction = useCallback((actionType: 'explain' | 'refactor' | 'debug' | 'comments') => {
@@ -161,43 +165,182 @@ export default function WorkspacePage() {
       mode: targetMode,
     });
     toastSuccess(`Triggered AI ${actionType} action on ${previewFile.split('/').pop()}`);
+    setMobileDrawerOpen(false);
   }, [previewFile, previewContent, toastSuccess]);
+
+  // Utility tab contents renderer
+  const renderUtilityContent = () => (
+    <div className="flex-1 flex flex-col min-h-0 h-full">
+      {/* Tab Navigation header */}
+      <div className="flex border-b border-border/80 bg-muted/30 p-1.5 select-none">
+        <button
+          onClick={() => setActiveTab('files')}
+          className={`flex-1 rounded-xl py-2 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            activeTab === 'files'
+              ? 'bg-background text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+          title="Project Explorer"
+        >
+          <FolderOpen className="h-3.5 w-3.5" />
+          <span>Files</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('skills')}
+          className={`flex-1 rounded-xl py-2 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            activeTab === 'skills'
+              ? 'bg-background text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+          title="Thedal AI Skills"
+        >
+          <Compass className="h-3.5 w-3.5" />
+          <span>Skills</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('templates')}
+          className={`flex-1 rounded-xl py-2 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            activeTab === 'templates'
+              ? 'bg-background text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+          title="Prompt Presets"
+        >
+          <BookOpen className="h-3.5 w-3.5" />
+          <span>Presets</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('diagnostics')}
+          className={`flex-1 rounded-xl py-2 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            activeTab === 'diagnostics'
+              ? 'bg-background text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+          title="Diagnostics Scan"
+        >
+          <Activity className="h-3.5 w-3.5" />
+          <span>Health</span>
+        </button>
+      </div>
+
+      {/* Preview header if a file is being reviewed */}
+      {previewFile && activeTab === 'files' && (
+        <div className="px-4 py-3 border-b border-border bg-muted/40 flex flex-col gap-2 text-xs">
+          <div className="flex justify-between items-center">
+            <span className="font-bold text-muted-foreground truncate mr-2">
+              Viewing: {previewFile.split('/').pop()}
+            </span>
+            <button
+              onClick={() => { setPreviewFile(null); setPreviewContent(''); }}
+              className="text-[11px] font-bold text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              Clear preview
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-border/40">
+            <button
+              onClick={() => handleTriggerQuickAction('explain')}
+              className="px-2.5 py-1 rounded-lg border border-border bg-card text-[10px] font-bold text-muted-foreground hover:text-foreground hover:border-foreground/20 cursor-pointer transition active:scale-95 select-none"
+            >
+              Explain
+            </button>
+            <button
+              onClick={() => handleTriggerQuickAction('refactor')}
+              className="px-2.5 py-1 rounded-lg border border-border bg-card text-[10px] font-bold text-muted-foreground hover:text-foreground hover:border-foreground/20 cursor-pointer transition active:scale-95 select-none"
+            >
+              Refactor
+            </button>
+            <button
+              onClick={() => handleTriggerQuickAction('debug')}
+              className="px-2.5 py-1 rounded-lg border border-border bg-card text-[10px] font-bold text-muted-foreground hover:text-foreground hover:border-foreground/20 cursor-pointer transition active:scale-95 select-none"
+            >
+              Find Bugs
+            </button>
+            <button
+              onClick={() => handleTriggerQuickAction('comments')}
+              className="px-2.5 py-1 rounded-lg border border-border bg-card text-[10px] font-bold text-muted-foreground hover:text-foreground hover:border-foreground/20 cursor-pointer transition active:scale-95 select-none"
+            >
+              Add Comments
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Scrollable View Area */}
+      <div className="flex-1 min-h-0 overflow-hidden">
+        {previewFile && activeTab === 'files' ? (
+          <div className="h-full overflow-auto p-4 text-[11px] font-mono leading-relaxed bg-background/50">
+            <CodeEditor
+              lang={previewFile.split('.').pop() ?? 'text'}
+              title={previewFile.split('/').pop() ?? 'Preview'}
+              writing={false}
+            >
+              {previewContent}
+            </CodeEditor>
+          </div>
+        ) : activeTab === 'files' ? (
+          <FileExplorer
+            onAttachFile={handleAttachFile}
+            attachedFiles={attachedFiles}
+            onSelectFilePreview={handleSelectFilePreview}
+          />
+        ) : activeTab === 'skills' ? (
+          <SkillsList />
+        ) : activeTab === 'templates' ? (
+          <PromptTemplates onSelectPrompt={handleSelectTemplate} />
+        ) : (
+          <DiagnosticsPanel onExplainError={handleExplainError} />
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className="h-dvh min-h-screen flex flex-col bg-background text-foreground overflow-hidden">
-      {/* ── Header ──────────────────────────────────────────────────────── */}
-      <nav className="z-40 border-b border-border/70 bg-background/80 px-4 py-3 backdrop-blur-xl select-none md:px-6">
-        <div className="mx-auto flex max-w-[1800px] items-center justify-between gap-4">
+      {/* ── Header Navbar ────────────────────────────────────────────────── */}
+      <nav className="z-40 border-b border-border/80 bg-background/90 px-3 py-2.5 backdrop-blur-2xl select-none sm:px-5">
+        <div className="mx-auto flex max-w-[2200px] w-full items-center justify-between gap-3">
           {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground text-background text-base font-bold shadow-sm">
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-foreground text-background text-base font-black shadow-md">
               Ω
             </div>
             <div>
-              <p className="text-sm font-semibold tracking-tight">Thedal AI</p>
-              <p className="text-[10px] text-muted-foreground">AI Code Studio</p>
+              <p className="text-sm font-bold tracking-tight">Thedal AI</p>
+              <p className="text-[10px] text-muted-foreground font-medium">AI Code Studio</p>
             </div>
           </div>
 
-          {/* Center selectors: Mode selector and Model selector */}
-          <div className="hidden xl:flex items-center gap-3">
+          {/* Center selectors: Mode & Model selectors */}
+          <div className="hidden md:flex items-center gap-2.5 lg:gap-3 shrink-0">
             <ModeSelector activeMode={mode} onChange={setMode} />
             <ModelSelector value={model} onChange={setModel} />
           </div>
 
-          {/* Action buttons */}
-          <div className="flex items-center gap-2">
+          {/* Right Header Controls */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Mobile/Tablet Utility Drawer button */}
+            <button
+              onClick={() => setMobileDrawerOpen(true)}
+              className="flex xl:hidden items-center gap-1.5 rounded-2xl border border-border bg-card/85 px-3 py-2 text-xs font-semibold text-muted-foreground hover:border-foreground/20 hover:text-foreground transition-all cursor-pointer shadow-sm"
+              title="Open Project Tools"
+            >
+              <Sidebar className="h-4 w-4" />
+              <span className="hidden sm:inline">Tools</span>
+            </button>
 
             <button
               onClick={() => router.push('/settings')}
-              className="flex items-center gap-1.5 rounded-xl border border-border bg-card/85 px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:border-foreground/20 hover:text-foreground transition-all focus:outline-none cursor-pointer"
+              className="flex items-center gap-1.5 rounded-2xl border border-border bg-card/85 px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:border-foreground/20 hover:text-foreground transition-all cursor-pointer shadow-sm"
             >
-              <Settings className="h-3.5 w-3.5" />
-              Settings
+              <Settings className="h-4 w-4" />
+              <span className="hidden sm:inline">Settings</span>
             </button>
             <button
               onClick={toggleTheme}
-              className="rounded-xl border border-border bg-card/85 p-2 text-muted-foreground hover:text-foreground transition-all focus:outline-none cursor-pointer"
+              className="rounded-2xl border border-border bg-card/85 p-2 text-muted-foreground hover:text-foreground transition-all cursor-pointer shadow-sm"
               title="Toggle theme"
               aria-label="Toggle theme"
             >
@@ -207,19 +350,19 @@ export default function WorkspacePage() {
         </div>
       </nav>
 
-      {/* Mobile only selector bar */}
-      <div className="xl:hidden flex flex-col gap-2 p-3 border-b border-border bg-card/25 select-none">
+      {/* Responsive mode selector for mobile (<768px) */}
+      <div className="md:hidden flex flex-col gap-2 p-2.5 border-b border-border bg-card/40 select-none">
         <ModeSelector activeMode={mode} onChange={setMode} />
         <ModelSelector value={model} onChange={setModel} />
       </div>
 
-      {/* ── Main three column container ─────────────────────────────────── */}
-      <main className="relative flex min-h-0 flex-1 gap-3 overflow-hidden p-3 md:p-4">
-        {/* Background gradient */}
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(244,114,182,0.06),transparent_35%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.08),transparent_40%)]" />
+      {/* ── Main Workspace Container ─────────────────────────────────────── */}
+      <main className="relative flex min-h-0 flex-1 gap-3 lg:gap-4 overflow-hidden p-2 sm:p-3 md:p-4 max-w-[2200px] w-full mx-auto">
+        {/* Subtle Ambient Background Gradient */}
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(244,114,182,0.05),transparent_40%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.07),transparent_45%)]" />
 
-        {/* 1. Left/Center panel: Chat assistant */}
-        <section className="flex-1 min-w-0 h-full">
+        {/* 1. Primary Chat Panel */}
+        <section className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
           <AIChatPanel
             mode={mode}
             model={model}
@@ -234,151 +377,51 @@ export default function WorkspacePage() {
           />
         </section>
 
-        {/* 2. Right panel: Collapsible tools container */}
+        {/* 2. Desktop Right Utility Panel (XL and 2XL screens) */}
         <section
-          className={`hidden h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/70 shadow-sm backdrop-blur-xl transition-all duration-300 xl:flex ${
-            rightPanelOpen ? 'w-[340px]' : 'w-0 border-transparent opacity-0'
+          className={`hidden h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-card/75 shadow-sm backdrop-blur-2xl transition-all duration-300 xl:flex ${
+            rightPanelOpen ? 'w-[360px] lg:w-[400px] 2xl:w-[460px]' : 'w-0 border-transparent opacity-0 overflow-hidden'
           }`}
         >
-          {rightPanelOpen && (
-            <div className="flex-1 flex flex-col min-h-0">
-              {/* Tab Navigation header */}
-              <div className="flex border-b border-border bg-muted/20 p-1.5 select-none">
-                <button
-                  onClick={() => setActiveTab('files')}
-                  className={`flex-1 rounded-lg py-2 text-[10px] font-bold uppercase tracking-wide flex items-center justify-center gap-1 transition-all cursor-pointer ${
-                    activeTab === 'files'
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                  title="Project Explorer"
-                >
-                  <FolderOpen className="h-3.5 w-3.5" />
-                  Files
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('skills')}
-                  className={`flex-1 rounded-lg py-2 text-[10px] font-bold uppercase tracking-wide flex items-center justify-center gap-1 transition-all cursor-pointer ${
-                    activeTab === 'skills'
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                  title="Thedal AI Skills"
-                >
-                  <Compass className="h-3.5 w-3.5" />
-                  Skills
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('templates')}
-                  className={`flex-1 rounded-lg py-2 text-[10px] font-bold uppercase tracking-wide flex items-center justify-center gap-1 transition-all cursor-pointer ${
-                    activeTab === 'templates'
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                  title="Prompt Presets"
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  Presets
-                </button>
-                <button
-                  onClick={() => setActiveTab('diagnostics')}
-                  className={`flex-1 rounded-lg py-2 text-[10px] font-bold uppercase tracking-wide flex items-center justify-center gap-1 transition-all cursor-pointer ${
-                    activeTab === 'diagnostics'
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                  title="Diagnostics Scan"
-                >
-                  <Activity className="h-3.5 w-3.5" />
-                  Health
-                </button>
-
-              </div>
-
-              {/* Preview header if a file is being reviewed */}
-              {previewFile && activeTab === 'files' && (
-                <div className="px-4 py-2 border-b border-border bg-muted/40 flex flex-col gap-2 text-xs">
-                  <div className="flex justify-between items-center">
-                    <span className="font-semibold text-muted-foreground truncate mr-2">
-                      Viewing: {previewFile.split('/').pop()}
-                    </span>
-                    <button
-                      onClick={() => { setPreviewFile(null); setPreviewContent(''); }}
-                      className="text-[10px] font-bold text-muted-foreground hover:text-foreground cursor-pointer"
-                    >
-                      Clear preview
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-border/30">
-                    <button
-                      onClick={() => handleTriggerQuickAction('explain')}
-                      className="px-2 py-0.5 rounded border border-border bg-card text-[9px] font-bold text-muted-foreground hover:text-foreground hover:border-foreground/20 cursor-pointer transition active:scale-95 select-none"
-                    >
-                      Explain
-                    </button>
-                    <button
-                      onClick={() => handleTriggerQuickAction('refactor')}
-                      className="px-2 py-0.5 rounded border border-border bg-card text-[9px] font-bold text-muted-foreground hover:text-foreground hover:border-foreground/20 cursor-pointer transition active:scale-95 select-none"
-                    >
-                      Refactor
-                    </button>
-                    <button
-                      onClick={() => handleTriggerQuickAction('debug')}
-                      className="px-2 py-0.5 rounded border border-border bg-card text-[9px] font-bold text-muted-foreground hover:text-foreground hover:border-foreground/20 cursor-pointer transition active:scale-95 select-none"
-                    >
-                      Find Bugs
-                    </button>
-                    <button
-                      onClick={() => handleTriggerQuickAction('comments')}
-                      className="px-2 py-0.5 rounded border border-border bg-card text-[9px] font-bold text-muted-foreground hover:text-foreground hover:border-foreground/20 cursor-pointer transition active:scale-95 select-none"
-                    >
-                      Add Comments
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Scrollable View Area */}
-              <div className="flex-1 min-h-0 overflow-hidden">
-                {previewFile && activeTab === 'files' ? (
-                  <div className="h-full overflow-auto p-4 text-[10px] font-mono leading-relaxed bg-background/50">
-                    <CodeEditor
-                      lang={previewFile.split('.').pop() ?? 'text'}
-                      title={previewFile.split('/').pop() ?? 'Preview'}
-                      writing={false}
-                    >
-                      {previewContent}
-                    </CodeEditor>
-                  </div>
-                ) : activeTab === 'files' ? (
-                  <FileExplorer
-                    onAttachFile={handleAttachFile}
-                    attachedFiles={attachedFiles}
-                    onSelectFilePreview={handleSelectFilePreview}
-                  />
-                ) : activeTab === 'skills' ? (
-                  <SkillsList />
-                ) : activeTab === 'templates' ? (
-                  <PromptTemplates onSelectPrompt={handleSelectTemplate} />
-                ) : (
-                  <DiagnosticsPanel onExplainError={handleExplainError} />
-                )}
-              </div>
-            </div>
-          )}
+          {rightPanelOpen && renderUtilityContent()}
         </section>
 
-        {/* Panel collapse toggle button */}
+        {/* Desktop Panel collapse toggle button */}
         <button
           onClick={() => setRightPanelOpen((open) => !open)}
-          className="absolute right-5 top-1/2 z-30 hidden h-9 w-7 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-sm transition hover:text-foreground xl:flex cursor-pointer"
+          className="absolute right-5 top-1/2 z-30 hidden h-10 w-8 -translate-y-1/2 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground shadow-md transition hover:text-foreground hover:scale-105 xl:flex cursor-pointer"
           aria-label={rightPanelOpen ? 'Collapse utilities panel' : 'Expand utilities panel'}
         >
           {rightPanelOpen ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
       </main>
+
+      {/* ── Mobile/Tablet Overlay Utility Drawer ───────────────────────────── */}
+      {mobileDrawerOpen && (
+        <div className="fixed inset-0 z-50 flex xl:hidden bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div
+            className="flex-1"
+            onClick={() => setMobileDrawerOpen(false)}
+          />
+          <div className="w-[85%] max-w-[400px] h-full bg-background border-l border-border flex flex-col shadow-2xl animate-slide-left">
+            <div className="flex items-center justify-between p-4 border-b border-border bg-card/50">
+              <div className="flex items-center gap-2">
+                <FolderOpen className="h-4 w-4 text-foreground" />
+                <span className="font-bold text-sm">Workspace Tools</span>
+              </div>
+              <button
+                onClick={() => setMobileDrawerOpen(false)}
+                className="p-1.5 rounded-xl border border-border text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-hidden flex flex-col">
+              {renderUtilityContent()}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
